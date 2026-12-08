@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>네온 닷지 (Neon Dodge)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .top-bar {
+      width: 100%;
+      max-width: 420px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .stats {
+      display: flex;
+      gap: 14px;
+      font-weight: 700;
+    }
+    .stats span {
+      color: #38bdf8;
+    }
+    .mode-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.pro {
+      background: #065f46;
+      border-color: #10b981;
+      color: #ecfdf5;
+    }
+    .game-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: 72vh;
+      max-height: 680px;
+      min-height: 440px;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 14px;
+    }
+    .overlay.hidden {
+      display: none;
+    }
+    .overlay h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.5px;
+    }
+    .overlay p {
+      margin: 0;
+      font-size: 14px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .play-btn {
+      margin-top: 6px;
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 28px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .play-btn:active {
+      transform: scale(0.97);
+    }
+    .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="stats">
+      <div>점수 <span id="score">0</span></div>
+      <div>최고 <span id="best">0</span></div>
+    </div>
+    <button id="modeBtn" class="mode-btn" title="추후 인앱결제 잠금 해제 테스트용 스위치">FREE 모드</button>
+  </div>
+
+  <div class="game-wrap">
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="overlay" class="overlay">
+      <h1 id="titleText">NEON DODGE</h1>
+      <p id="descText">
+        떨어지는 붉은 블록을 피하고<br />
+        노란 코인을 모아 최고 기록에 도전하세요!
+      </p>
+      <button id="startBtn" class="play-btn">게임 시작</button>
+    </div>
+  </div>
+
+  <div class="hint">PC: ← → 또는 A D · 모바일: 화면 좌우 터치/드래그</div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+    const overlayEl = document.getElementById("overlay");
+    const titleEl = document.getElementById("titleText");
+    const descEl = document.getElementById("descText");
+    const startBtn = document.getElementById("startBtn");
+    const modeBtn = document.getElementById("modeBtn");
+
+    let width = 0;
+    let height = 0;
+    let dpr = window.devicePixelRatio || 1;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (player) {
+        player.y = height - 64;
+        player.x = Math.max(player.radius + 6, Math.min(width - player.radius - 6, player.x));
+      }
+    }
+
+    // 추후 IAP(1,000원) 연동 전 테스트용 플래그
+    let isProUnlocked = localStorage.getItem("neon_dodge_pro") === "1";
+    function updateModeUI() {
+      if (isProUnlocked) {
+        modeBtn.textContent = "PRO (1,000원 해제됨)";
+        modeBtn.classList.add("pro");
+      } else {
+        modeBtn.textContent = "FREE 모드";
+        modeBtn.classList.remove("pro");
+      }
+    }
+    updateModeUI();
+
+    modeBtn.addEventListener("click", () => {
+      isProUnlocked = !isProUnlocked;
+      localStorage.setItem("neon_dodge_pro", isProUnlocked ? "1" : "0");
+      updateModeUI();
+    });
+
+    let bestScore = Number(localStorage.getItem("neon_dodge_best") || 0);
+    bestEl.textContent = bestScore;
+
+    const player = {
+      x: 180,
+      y: 420,
+      radius: 16,
+      speed: 330
+    };
+
+    let state = "ready"; // "ready" | "playing" | "gameover"
+    let score = 0;
+    let obstacles = [];
+    let coins = [];
+    let spawnTimer = 0;
+    let coinTimer = 0;
+    let difficultyTime = 0;
+    let lastTime = 0;
+
+    // 입력 상태
+    const keys = { left: false, right: false };
+    let pointerActive = false;
+    let targetX = null;
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      pointerActive = true;
+      const rect = canvas.getBoundingClientRect();
+      targetX = e.clientX - rect.left;
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!pointerActive) return;
+      const rect = canvas.getBoundingClientRect();
+      targetX = e.clientX - rect.left;
+    });
+
+    window.addEventListener("pointerup", () => {
+      pointerActive = false;
+      targetX = null;
+    });
+
+    function resetGame() {
+      score = 0;
+      scoreEl.textContent = "0";
+      obstacles = [];
+      coins = [];
+      spawnTimer = 0;
+      coinTimer = 0.6;
+      difficultyTime = 0;
+      player.x = width / 2;
+      player.y = height - 64;
+    }
+
+    function startGame() {
+      resetGame();
+      state = "playing";
+      overlayEl.classList.add("hidden");
+      lastTime = performance.now();
+    }
+
+    function gameOver() {
+      state = "gameover";
+      const finalScore = Math.floor(score);
+      if (finalScore > bestScore) {
+        bestScore = finalScore;
+        localStorage.setItem("neon_dodge_best", String(bestScore));
+        bestEl.textContent = bestScore;
+      }
+      titleEl.textContent = "GAME OVER";
+      descEl.innerHTML = `이번 점수: <strong>${finalScore}점</strong><br />최고 기록: <strong>${bestScore}점</strong>`;
+      startBtn.textContent = "다시 하기";
+      overlayEl.classList.remove("hidden");
+    }
+
+    startBtn.addEventListener("click", startGame);
+
+    function spawnObstacle() {
+      const baseSpeed = isProUnlocked ? 190 : 210;
+      const speed = baseSpeed + Math.min(difficultyTime * 12, 260) + Math.random() * 80;
+      const w = 28 + Math.random() * 44;
+      const h = 20 + Math.random() * 14;
+      const x = Math.random() * Math.max(10, width - w);
+      obstacles.push({ x, y: -h, w, h, speed });
+    }
+
+    function spawnCoin() {
+      const r = 10;
+      const x = r + 12 + Math.random() * Math.max(20, width - (r + 12) * 2);
+      const speed = 175 + Math.min(difficultyTime * 8, 160);
+      coins.push({ x, y: -r, r, speed });
+    }
+
+    function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
+      const closestX = Math.max(rx, Math.min(cx, rx + rw));
+      const closestY = Math.max(ry, Math.min(cy, ry + rh));
+      const dx = cx - closestX;
+      const dy = cy - closestY;
+      return dx * dx + dy * dy < cr * cr;
+    }
+
+    function update(dt) {
+      if (state !== "playing") return;
+
+      difficultyTime += dt;
+      score += dt * (isProUnlocked ? 12 : 10);
+      scoreEl.textContent = Math.floor(score);
+
+      // 이동 처리
+      if (keys.left) player.x -= player.speed * dt;
+      if (keys.right) player.x += player.speed * dt;
+      if (pointerActive && targetX !== null) {
+        const diff = targetX - player.x;
+        player.x += diff * Math.min(1, dt * 14);
+      }
+
+      const margin = player.radius + 6;
+      player.x = Math.max(margin, Math.min(width - margin, player.x));
+
+      // 장애물 생성 및 이동
+      const spawnInterval = Math.max(0.28, 0.72 - difficultyTime * 0.018);
+      spawnTimer += dt;
+      if (spawnTimer >= spawnInterval) {
+        spawnTimer = 0;
+        spawnObstacle();
+      }
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const ob = obstacles[i];
+        ob.y += ob.speed * dt;
+
+        if (circleRectCollide(player.x, player.y, player.radius * 0.85, ob.x, ob.y, ob.w, ob.h)) {
+          gameOver();
+          return;
+        }
+        if (ob.y > height + 40) {
+          obstacles.splice(i, 1);
+        }
+      }
+
+      // 코인 생성 및 획득
+      coinTimer += dt;
+      if (coinTimer >= 1.15) {
+        coinTimer = 0;
+        spawnCoin();
+      }
+
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i];
+        c.y += c.speed * dt;
+
+        const dx = player.x - c.x;
+        const dy = player.y - c.y;
+        const hitDist = player.radius + c.r;
+        if (dx * dx + dy * dy <= hitDist * hitDist) {
+          score += isProUnlocked ? 30 : 20;
+          scoreEl.textContent = Math.floor(score);
+          coins.splice(i, 1);
+          continue;
+        }
+        if (c.y > height + 30) {
+          coins.splice(i, 1);
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, width, height);
+
+      // 코인 그리기
+      for (const c of coins) {
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+        ctx.fillStyle = "#facc15";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#fef08a";
+        ctx.stroke();
+      }
+
+      // 장애물 그리기
+      for (const ob of obstacles) {
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath();
+        ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 6);
+        ctx.fill();
+      }
+
+      // 플레이어 그리기
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+      ctx.fillStyle = isProUnlocked ? "#34d399" : "#38bdf8";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#e0f2fe";
+      ctx.stroke();
+    }
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000 || 0);
+      lastTime = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
