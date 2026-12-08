@@ -31,27 +31,33 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 14px;
+      gap: 8px;
+      font-size: 13px;
     }
     .stats {
       display: flex;
-      gap: 14px;
+      gap: 10px;
       font-weight: 700;
+      flex-wrap: wrap;
     }
     .stats span {
       color: #38bdf8;
     }
-    .mode-btn {
+    .controls {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-small {
       background: #1e293b;
       color: #e2e8f0;
       border: 1px solid #475569;
       border-radius: 8px;
-      padding: 5px 10px;
+      padding: 5px 9px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .mode-btn.pro {
+    .btn-small.pro {
       background: #065f46;
       border-color: #10b981;
       color: #ecfdf5;
@@ -77,14 +83,14 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 13, 22, 0.78);
+      background: rgba(9, 13, 22, 0.82);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       padding: 24px;
-      gap: 14px;
+      gap: 12px;
     }
     .overlay.hidden {
       display: none;
@@ -98,7 +104,7 @@
       margin: 0;
       font-size: 14px;
       color: #cbd5e1;
-      line-height: 1.5;
+      line-height: 1.55;
     }
     .play-btn {
       margin-top: 6px;
@@ -126,8 +132,12 @@
     <div class="stats">
       <div>점수 <span id="score">0</span></div>
       <div>최고 <span id="best">0</span></div>
+      <div>콤보 <span id="combo">0</span></div>
     </div>
-    <button id="modeBtn" class="mode-btn" title="추후 인앱결제 잠금 해제 테스트용 스위치">FREE 모드</button>
+    <div class="controls">
+      <button id="soundBtn" class="btn-small">소리 ON</button>
+      <button id="modeBtn" class="btn-small">FREE</button>
+    </div>
   </div>
 
   <div class="game-wrap">
@@ -136,8 +146,8 @@
     <div id="overlay" class="overlay">
       <h1 id="titleText">NEON DODGE</h1>
       <p id="descText">
-        떨어지는 붉은 블록을 피하고<br />
-        노란 코인을 모아 최고 기록에 도전하세요!
+        붉은 블록을 피하고 황금 코인을 모으세요!<br />
+        파란 방패 · 보라 슬로우 아이템을 활용해 보세요.
       </p>
       <button id="startBtn" class="play-btn">게임 시작</button>
     </div>
@@ -151,38 +161,48 @@
 
     const scoreEl = document.getElementById("score");
     const bestEl = document.getElementById("best");
+    const comboEl = document.getElementById("combo");
+    const soundBtn = document.getElementById("soundBtn");
+    const modeBtn = document.getElementById("modeBtn");
     const overlayEl = document.getElementById("overlay");
     const titleEl = document.getElementById("titleText");
     const descEl = document.getElementById("descText");
     const startBtn = document.getElementById("startBtn");
-    const modeBtn = document.getElementById("modeBtn");
 
-    let width = 0;
-    let height = 0;
-    let dpr = window.devicePixelRatio || 1;
-
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      width = rect.width;
-      height = rect.height;
-      dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (player) {
-        player.y = height - 64;
-        player.x = Math.max(player.radius + 6, Math.min(width - player.radius - 6, player.x));
-      }
+    // 간단한 효과음 생성기 (Web Audio API)
+    let soundOn = true;
+    let audioCtx = null;
+    function playTone(freq, duration, type = "sine", gainVal = 0.08) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
     }
+
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "소리 ON" : "소리 OFF";
+    });
 
     // 추후 IAP(1,000원) 연동 전 테스트용 플래그
     let isProUnlocked = localStorage.getItem("neon_dodge_pro") === "1";
     function updateModeUI() {
       if (isProUnlocked) {
-        modeBtn.textContent = "PRO (1,000원 해제됨)";
+        modeBtn.textContent = "PRO (1,000원)";
         modeBtn.classList.add("pro");
       } else {
-        modeBtn.textContent = "FREE 모드";
+        modeBtn.textContent = "FREE";
         modeBtn.classList.remove("pro");
       }
     }
@@ -197,23 +217,43 @@
     let bestScore = Number(localStorage.getItem("neon_dodge_best") || 0);
     bestEl.textContent = bestScore;
 
+    let width = 0;
+    let height = 0;
+    let dpr = window.devicePixelRatio || 1;
+
     const player = {
       x: 180,
       y: 420,
       radius: 16,
-      speed: 330
+      speed: 350,
+      hasShield: false,
+      slowTimer: 0
     };
 
-    let state = "ready"; // "ready" | "playing" | "gameover"
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      player.y = height - 64;
+      player.x = Math.max(player.radius + 6, Math.min(width - player.radius - 6, player.x));
+    }
+
+    let state = "ready";
     let score = 0;
+    let combo = 0;
     let obstacles = [];
     let coins = [];
+    let powerups = [];
     let spawnTimer = 0;
     let coinTimer = 0;
+    let powerupTimer = 0;
     let difficultyTime = 0;
     let lastTime = 0;
 
-    // 입력 상태
     const keys = { left: false, right: false };
     let pointerActive = false;
     let targetX = null;
@@ -247,12 +287,18 @@
 
     function resetGame() {
       score = 0;
+      combo = 0;
       scoreEl.textContent = "0";
+      comboEl.textContent = "0";
       obstacles = [];
       coins = [];
+      powerups = [];
       spawnTimer = 0;
-      coinTimer = 0.6;
+      coinTimer = 0.5;
+      powerupTimer = 3.5;
       difficultyTime = 0;
+      player.hasShield = isProUnlocked; // PRO 시작 시 기본 방패 제공 예시
+      player.slowTimer = 0;
       player.x = width / 2;
       player.y = height - 64;
     }
@@ -262,9 +308,11 @@
       state = "playing";
       overlayEl.classList.add("hidden");
       lastTime = performance.now();
+      playTone(520, 0.12, "triangle", 0.08);
     }
 
     function gameOver() {
+      playTone(180, 0.28, "sawtooth", 0.09);
       state = "gameover";
       const finalScore = Math.floor(score);
       if (finalScore > bestScore) {
@@ -273,7 +321,7 @@
         bestEl.textContent = bestScore;
       }
       titleEl.textContent = "GAME OVER";
-      descEl.innerHTML = `이번 점수: <strong>${finalScore}점</strong><br />최고 기록: <strong>${bestScore}점</strong>`;
+      descEl.innerHTML = `이번 점수: <strong>${finalScore}점</strong> · 최대 콤보: <strong>${combo}</strong><br />최고 기록: <strong>${bestScore}점</strong>`;
       startBtn.textContent = "다시 하기";
       overlayEl.classList.remove("hidden");
     }
@@ -281,8 +329,7 @@
     startBtn.addEventListener("click", startGame);
 
     function spawnObstacle() {
-      const baseSpeed = isProUnlocked ? 190 : 210;
-      const speed = baseSpeed + Math.min(difficultyTime * 12, 260) + Math.random() * 80;
+      const speed = 205 + Math.min(difficultyTime * 13, 280) + Math.random() * 85;
       const w = 28 + Math.random() * 44;
       const h = 20 + Math.random() * 14;
       const x = Math.random() * Math.max(10, width - w);
@@ -294,6 +341,14 @@
       const x = r + 12 + Math.random() * Math.max(20, width - (r + 12) * 2);
       const speed = 175 + Math.min(difficultyTime * 8, 160);
       coins.push({ x, y: -r, r, speed });
+    }
+
+    function spawnPowerup() {
+      const type = Math.random() < 0.5 ? "shield" : "slow";
+      const r = 12;
+      const x = r + 14 + Math.random() * Math.max(24, width - (r + 14) * 2);
+      const speed = 165;
+      powerups.push({ type, x, y: -r, r, speed });
     }
 
     function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
@@ -308,23 +363,25 @@
       if (state !== "playing") return;
 
       difficultyTime += dt;
-      score += dt * (isProUnlocked ? 12 : 10);
+      if (player.slowTimer > 0) {
+        player.slowTimer = Math.max(0, player.slowTimer - dt);
+      }
+
+      const worldScale = player.slowTimer > 0 ? 0.55 : 1.0;
+      score += dt * (isProUnlocked ? 13 : 10);
       scoreEl.textContent = Math.floor(score);
 
-      // 이동 처리
       if (keys.left) player.x -= player.speed * dt;
       if (keys.right) player.x += player.speed * dt;
       if (pointerActive && targetX !== null) {
-        const diff = targetX - player.x;
-        player.x += diff * Math.min(1, dt * 14);
+        player.x += (targetX - player.x) * Math.min(1, dt * 15);
       }
 
       const margin = player.radius + 6;
       player.x = Math.max(margin, Math.min(width - margin, player.x));
 
-      // 장애물 생성 및 이동
-      const spawnInterval = Math.max(0.28, 0.72 - difficultyTime * 0.018);
-      spawnTimer += dt;
+      const spawnInterval = Math.max(0.26, 0.7 - difficultyTime * 0.018);
+      spawnTimer += dt * worldScale;
       if (spawnTimer >= spawnInterval) {
         spawnTimer = 0;
         spawnObstacle();
@@ -332,39 +389,80 @@
 
       for (let i = obstacles.length - 1; i >= 0; i--) {
         const ob = obstacles[i];
-        ob.y += ob.speed * dt;
+        ob.y += ob.speed * worldScale * dt;
 
         if (circleRectCollide(player.x, player.y, player.radius * 0.85, ob.x, ob.y, ob.w, ob.h)) {
-          gameOver();
-          return;
+          if (player.hasShield) {
+            player.hasShield = false;
+            obstacles.splice(i, 1);
+            playTone(300, 0.16, "square", 0.07);
+            continue;
+          } else {
+            gameOver();
+            return;
+          }
         }
         if (ob.y > height + 40) {
           obstacles.splice(i, 1);
         }
       }
 
-      // 코인 생성 및 획득
       coinTimer += dt;
-      if (coinTimer >= 1.15) {
+      if (coinTimer >= 1.1) {
         coinTimer = 0;
         spawnCoin();
       }
 
       for (let i = coins.length - 1; i >= 0; i--) {
         const c = coins[i];
-        c.y += c.speed * dt;
+        c.y += c.speed * worldScale * dt;
 
         const dx = player.x - c.x;
         const dy = player.y - c.y;
         const hitDist = player.radius + c.r;
         if (dx * dx + dy * dy <= hitDist * hitDist) {
-          score += isProUnlocked ? 30 : 20;
+          combo += 1;
+          comboEl.textContent = combo;
+          const bonus = Math.min(combo * 5, 50) + (isProUnlocked ? 15 : 0);
+          score += 20 + bonus;
           scoreEl.textContent = Math.floor(score);
+          playTone(740 + Math.min(combo * 25, 400), 0.09, "sine", 0.07);
           coins.splice(i, 1);
           continue;
         }
         if (c.y > height + 30) {
+          combo = 0;
+          comboEl.textContent = "0";
           coins.splice(i, 1);
+        }
+      }
+
+      powerupTimer += dt;
+      if (powerupTimer >= 5.5) {
+        powerupTimer = 0;
+        spawnPowerup();
+      }
+
+      for (let i = powerups.length - 1; i >= 0; i--) {
+        const p = powerups[i];
+        p.y += p.speed * worldScale * dt;
+
+        const dx = player.x - p.x;
+        const dy = player.y - p.y;
+        const hitDist = player.radius + p.r;
+        if (dx * dx + dy * dy <= hitDist * hitDist) {
+          if (p.type === "shield") {
+            player.hasShield = true;
+            playTone(600, 0.15, "triangle", 0.08);
+          } else {
+            player.slowTimer = isProUnlocked ? 5.0 : 3.5;
+            playTone(420, 0.18, "sine", 0.08);
+          }
+          powerups.splice(i, 1);
+          continue;
+        }
+        if (p.y > height + 30) {
+          powerups.splice(i, 1);
         }
       }
     }
@@ -372,7 +470,11 @@
     function draw() {
       ctx.clearRect(0, 0, width, height);
 
-      // 코인 그리기
+      if (player.slowTimer > 0) {
+        ctx.fillStyle = "rgba(139, 92, 246, 0.08)";
+        ctx.fillRect(0, 0, width, height);
+      }
+
       for (const c of coins) {
         ctx.beginPath();
         ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
@@ -383,7 +485,16 @@
         ctx.stroke();
       }
 
-      // 장애물 그리기
+      for (const p of powerups) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.type === "shield" ? "#3b82f6" : "#a855f7";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#f8fafc";
+        ctx.stroke();
+      }
+
       for (const ob of obstacles) {
         ctx.fillStyle = "#f43f5e";
         ctx.beginPath();
@@ -391,7 +502,6 @@
         ctx.fill();
       }
 
-      // 플레이어 그리기
       ctx.beginPath();
       ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
       ctx.fillStyle = isProUnlocked ? "#34d399" : "#38bdf8";
@@ -399,6 +509,14 @@
       ctx.lineWidth = 3;
       ctx.strokeStyle = "#e0f2fe";
       ctx.stroke();
+
+      if (player.hasShield) {
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.radius + 6, 0, Math.PI * 2);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#60a5fa";
+        ctx.stroke();
+      }
     }
 
     function loop(now) {
