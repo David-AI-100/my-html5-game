@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>네온 닷지 (Neon Dodge)</title>
+  <title>NEON DODGE: ATOMIC FISSION</title>
   <style>
     * {
       box-sizing: border-box;
@@ -14,7 +14,7 @@
     body {
       margin: 0;
       padding: 0;
-      background: #0f172a;
+      background: #090d16;
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       display: flex;
@@ -27,11 +27,11 @@
     .top-bar {
       width: 100%;
       max-width: 420px;
-      padding: 10px 14px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       font-size: 13px;
     }
     .stats {
@@ -42,494 +42,1438 @@
     }
     .stats span {
       color: #38bdf8;
+      font-variant-numeric: tabular-nums;
+    }
+    .stats .combo-val {
+      color: #facc15;
     }
     .controls {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
     .btn-small {
       background: #1e293b;
       color: #e2e8f0;
-      border: 1px solid #475569;
+      border: 1px solid #334155;
       border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 12px;
-      font-weight: 600;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
       cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-small:active {
+      transform: scale(0.95);
     }
     .btn-small.pro {
       background: #065f46;
       border-color: #10b981;
       color: #ecfdf5;
     }
+    .btn-small.theme-btn {
+      border-color: #6366f1;
+      color: #c7d2fe;
+    }
     .game-wrap {
       position: relative;
       width: 100%;
       max-width: 420px;
-      height: 72vh;
-      max-height: 680px;
-      min-height: 440px;
+      height: 73vh;
+      max-height: 690px;
+      min-height: 450px;
       border: 2px solid #334155;
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
-      background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      background: #090d16;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
     }
     canvas {
       display: block;
       width: 100%;
       height: 100%;
     }
-    .overlay {
+    .dash-btn {
       position: absolute;
-      inset: 0;
-      background: rgba(9, 13, 22, 0.82);
+      right: 14px;
+      bottom: 14px;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.22);
+      border: 2px solid #38bdf8;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      padding: 24px;
-      gap: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.35);
+      transition: transform 0.1s, opacity 0.2s;
+      z-index: 5;
+    }
+    .dash-btn:active {
+      transform: scale(0.9);
+    }
+    .dash-btn.cooldown {
+      opacity: 0.38;
+      border-color: #64748b;
+      box-shadow: none;
+    }
+    .dash-btn.hidden {
+      display: none;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 10;
     }
     .overlay.hidden {
       display: none;
     }
-    .overlay h1 {
-      margin: 0;
-      font-size: 28px;
-      letter-spacing: -0.5px;
+    .modal-card {
+      width: 100%;
+      max-width: 332px;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      animation: cardPop 0.26s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .overlay p {
-      margin: 0;
-      font-size: 14px;
+    @keyframes cardPop {
+      from { transform: scale(0.92) translateY(10px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge.new-record {
+      background: rgba(250, 204, 21, 0.18);
+      color: #facc15;
+      border-color: rgba(250, 204, 21, 0.5);
+      animation: pulseBadge 1s infinite alternate;
+    }
+    @keyframes pulseBadge {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+    .modal-card h1 {
+      margin: 0 0 8px;
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .modal-card p {
+      margin: 0 0 14px;
+      font-size: 13px;
       color: #cbd5e1;
       line-height: 1.55;
     }
+    .skill-tip {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: #e2e8f0;
+      text-align: left;
+      line-height: 1.55;
+    }
+    .skill-tip .danger-txt {
+      color: #fda4af;
+      font-weight: 700;
+    }
+    .skill-tip .hope-txt {
+      color: #fde047;
+      font-weight: 700;
+    }
+    .skill-tip .fission-txt {
+      color: #67e8f9;
+      font-weight: 700;
+    }
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .score-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 9px 8px;
+    }
+    .score-box .label {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+    .score-box .val {
+      font-size: 17px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .score-box .val.highlight {
+      color: #facc15;
+    }
     .play-btn {
-      margin-top: 6px;
-      background: #38bdf8;
-      color: #0f172a;
+      width: 100%;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      color: #ffffff;
       border: none;
-      border-radius: 10px;
-      padding: 12px 28px;
+      border-radius: 12px;
+      padding: 13px 24px;
       font-size: 16px;
       font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+      transition: transform 0.12s;
     }
     .play-btn:active {
       transform: scale(0.97);
     }
     .hint {
       margin-top: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       color: #94a3b8;
+      text-align: center;
     }
   </style>
 </head>
 <body>
-  <div class="top-bar">
-    <div class="stats">
-      <div>점수 <span id="score">0</span></div>
-      <div>최고 <span id="best">0</span></div>
-      <div>콤보 <span id="combo">0</span></div>
-    </div>
-    <div class="controls">
-      <button id="soundBtn" class="btn-small">소리 ON</button>
-      <button id="modeBtn" class="btn-small">FREE</button>
-    </div>
+<div class="top-bar">
+  <div class="stats">
+    <div>점수 <span id="score">0</span></div>
+    <div>최고 <span id="best">0</span></div>
+    <div>콤보 <span id="combo" class="combo-val">0</span></div>
   </div>
+  <div class="controls">
+    <button id="themeBtn" class="btn-small theme-btn">테마: 네온</button>
+    <button id="soundBtn" class="btn-small">소리 ON</button>
+    <button id="modeBtn" class="btn-small">FREE</button>
+  </div>
+</div>
 
-  <div class="game-wrap">
-    <canvas id="gameCanvas"></canvas>
+<div class="game-wrap" id="gameWrap">
+  <canvas id="gameCanvas"></canvas>
+  <button id="dashBtn" class="dash-btn hidden">DASH<br /><span style="font-size:9px;opacity:0.8">무적돌파</span></button>
 
-    <div id="overlay" class="overlay">
+  <div id="overlay" class="overlay">
+    <div class="modal-card">
+      <div id="badgeText" class="badge">ATOMIC FISSION ARCADE</div>
       <h1 id="titleText">NEON DODGE</h1>
       <p id="descText">
-        붉은 블록을 피하고 황금 코인을 모으세요!<br />
-        파란 방패 · 보라 슬로우 아이템을 활용해 보세요.
+        위험 단어를 피하고, 가끔 <strong>원자 핵분열</strong>로<br />
+        갈라지는 희망의 조각들을 쓸어 담으세요!
       </p>
+      <div id="tipBox" class="skill-tip">
+        ⚠️ <span class="danger-txt">AVOID:</span> 전쟁(war) · 공포(fear) · 위기(crisis) · GUERRA(war)<br />
+        ⚛️ <span class="fission-txt">FISSION:</span> 원자 궤도 공이 간혹 여러 작은 공으로 분열!<br />
+        ✨ <span class="hope-txt">CATCH:</span> 평화(peace) · 희망(hope) · 사랑(love) · PAZ(peace)
+      </div>
+      <div id="resultGrid" class="score-grid" style="display: none;">
+        <div class="score-box">
+          <div class="label">이번 점수</div>
+          <div id="finalScoreVal" class="val">0</div>
+        </div>
+        <div class="score-box">
+          <div class="label">최고 기록</div>
+          <div id="finalBestVal" class="val highlight">0</div>
+        </div>
+      </div>
       <button id="startBtn" class="play-btn">게임 시작</button>
     </div>
   </div>
+</div>
 
-  <div class="hint">PC: ← → 또는 A D · 모바일: 화면 좌우 터치/드래그</div>
+<div class="hint">드래그: 이동 · 더블탭 / Space: 무적 대시</div>
 
-  <script>
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
+<script>
+  const canvas = document.getElementById("gameCanvas");
+  const ctx = canvas.getContext("2d");
 
-    const scoreEl = document.getElementById("score");
-    const bestEl = document.getElementById("best");
-    const comboEl = document.getElementById("combo");
-    const soundBtn = document.getElementById("soundBtn");
-    const modeBtn = document.getElementById("modeBtn");
-    const overlayEl = document.getElementById("overlay");
-    const titleEl = document.getElementById("titleText");
-    const descEl = document.getElementById("descText");
-    const startBtn = document.getElementById("startBtn");
+  const scoreEl = document.getElementById("score");
+  const bestEl = document.getElementById("best");
+  const comboEl = document.getElementById("combo");
+  const themeBtn = document.getElementById("themeBtn");
+  const soundBtn = document.getElementById("soundBtn");
+  const modeBtn = document.getElementById("modeBtn");
+  const dashBtn = document.getElementById("dashBtn");
 
-    // 간단한 효과음 생성기 (Web Audio API)
-    let soundOn = true;
-    let audioCtx = null;
-    function playTone(freq, duration, type = "sine", gainVal = 0.08) {
-      if (!soundOn) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (_) {}
+  const overlayEl = document.getElementById("overlay");
+  const badgeEl = document.getElementById("badgeText");
+  const titleEl = document.getElementById("titleText");
+  const descEl = document.getElementById("descText");
+  const tipBox = document.getElementById("tipBox");
+  const resultGrid = document.getElementById("resultGrid");
+  const finalScoreVal = document.getElementById("finalScoreVal");
+  const finalBestVal = document.getElementById("finalBestVal");
+  const startBtn = document.getElementById("startBtn");
+
+  const DANGER_WORDS = [
+    "전쟁(war)",
+    "공포(fear)",
+    "위기(crisis)",
+    "혼란(chaos)",
+    "GUERRA(war)",
+    "GUERRE(war)",
+    "KRIEG(war)",
+    "PANIC(panic)",
+    "WWIII(war)",
+    "WWII(war)"
+  ];
+
+  const HOPE_WORDS = [
+    "평화(peace)",
+    "희망(hope)",
+    "사랑(love)",
+    "안정(calm)",
+    "PAZ(peace)",
+    "PAIX(peace)",
+    "FRIEDE(peace)",
+    "AMOR(love)",
+    "ESPOIR(hope)",
+    "LUCKY(lucky)"
+  ];
+
+  function safeStorageGet(key, fallback = "") {
+    try {
+      const v = localStorage.getItem(key);
+      return v !== null ? v : fallback;
+    } catch (_) {
+      return fallback;
     }
+  }
 
-    soundBtn.addEventListener("click", () => {
-      soundOn = !soundOn;
-      soundBtn.textContent = soundOn ? "소리 ON" : "소리 OFF";
-    });
+  function safeStorageSet(key, val) {
+    try {
+      localStorage.setItem(key, val);
+    } catch (_) {}
+  }
 
-    // 추후 IAP(1,000원) 연동 전 테스트용 플래그
-    let isProUnlocked = localStorage.getItem("neon_dodge_pro") === "1";
-    function updateModeUI() {
-      if (isProUnlocked) {
-        modeBtn.textContent = "PRO (1,000원)";
-        modeBtn.classList.add("pro");
-      } else {
-        modeBtn.textContent = "FREE";
-        modeBtn.classList.remove("pro");
+  const THEMES = [
+    {
+      id: "neon",
+      name: "네온",
+      proOnly: false,
+      bgTop: "#1e293b",
+      bgBottom: "#090d16",
+      player: "#38bdf8",
+      playerPro: "#34d399",
+      obstacle: "#f43f5e",
+      obstacleStroke: "#fda4af",
+      coin: "#facc15",
+      fissionColor: "#67e8f9",
+      nearMiss: "#22d3ee",
+      dashColor: "#7dd3fc",
+      waveType: "triangle",
+      basePitch: 523.25
+    },
+    {
+      id: "sunset",
+      name: "노을",
+      proOnly: true,
+      bgTop: "#3b1236",
+      bgBottom: "#120718",
+      player: "#fb923c",
+      playerPro: "#f472b6",
+      obstacle: "#e11d48",
+      obstacleStroke: "#fecdd3",
+      coin: "#fde047",
+      fissionColor: "#f472b6",
+      nearMiss: "#f472b6",
+      dashColor: "#fdba74",
+      waveType: "sawtooth",
+      basePitch: 440.0
+    },
+    {
+      id: "abyss",
+      name: "심해",
+      proOnly: true,
+      bgTop: "#083344",
+      bgBottom: "#020c14",
+      player: "#2dd4bf",
+      playerPro: "#a7f3d0",
+      obstacle: "#fb7185",
+      obstacleStroke: "#ffe4e6",
+      coin: "#fef08a",
+      fissionColor: "#5eead4",
+      nearMiss: "#5eead4",
+      dashColor: "#99f6e4",
+      waveType: "sine",
+      basePitch: 587.33
+    }
+  ];
+
+  let isProUnlocked = safeStorageGet("neon_dodge_pro", "0") === "1";
+  let themeIndex = Number(safeStorageGet("neon_dodge_theme", "0")) || 0;
+  if (themeIndex < 0 || themeIndex >= THEMES.length) themeIndex = 0;
+  if (!isProUnlocked && THEMES[themeIndex].proOnly) themeIndex = 0;
+
+  function currentTheme() {
+    return THEMES[themeIndex] || THEMES[0];
+  }
+
+  function updateThemeUI() {
+    const t = currentTheme();
+    themeBtn.textContent = `테마: ${t.name}`;
+    dashBtn.style.borderColor = isProUnlocked ? t.playerPro : t.player;
+  }
+
+  let soundOn = true;
+  let audioCtx = null;
+
+  function initAudio() {
+    try {
+      if (!audioCtx) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtor) audioCtx = new AudioCtor();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function playTone(freq, duration, type = null, gainVal = 0.08, slideFreq = null) {
+    if (!soundOn) return;
+    try {
+      initAudio();
+      if (!audioCtx) return;
+      const t = currentTheme();
+      const wave = type || t.waveType;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(Math.max(40, freq), now);
+      if (slideFreq) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideFreq), now + duration);
+      }
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    } catch (_) {}
+  }
+
+  function playComboSound(currentCombo) {
+    const base = currentTheme().basePitch;
+    const step = Math.min(Math.max(0, currentCombo - 1), 16);
+    const freq = base * Math.pow(2, step / 12);
+    playTone(freq, 0.11, null, 0.08, freq * 1.15);
+  }
+
+  function playNearMissSound() {
+    playTone(680, 0.14, "sine", 0.08, 1280);
+  }
+
+  function playDashSound() {
+    playTone(280, 0.16, "triangle", 0.1, 760);
+  }
+
+  function playFissionSound() {
+    playTone(420, 0.12, "sine", 0.085, 960);
+    setTimeout(() => playTone(630, 0.12, "triangle", 0.07, 1180), 45);
+  }
+
+  function triggerHaptic(pattern) {
+    try {
+      if (navigator.vibrate) navigator.vibrate(pattern);
+    } catch (_) {}
+  }
+
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? "소리 ON" : "소리 OFF";
+    if (soundOn) playTone(660, 0.08, "sine", 0.06);
+  });
+
+  function updateModeUI() {
+    if (isProUnlocked) {
+      modeBtn.textContent = "PRO (1,000원)";
+      modeBtn.classList.add("pro");
+    } else {
+      modeBtn.textContent = "FREE";
+      modeBtn.classList.remove("pro");
+      if (THEMES[themeIndex].proOnly) {
+        themeIndex = 0;
+        safeStorageSet("neon_dodge_theme", "0");
       }
     }
+    updateThemeUI();
+  }
+  updateModeUI();
+
+  modeBtn.addEventListener("click", () => {
+    isProUnlocked = !isProUnlocked;
+    safeStorageSet("neon_dodge_pro", isProUnlocked ? "1" : "0");
     updateModeUI();
+    playTone(isProUnlocked ? 784 : 440, 0.1, "triangle", 0.07);
+  });
 
-    modeBtn.addEventListener("click", () => {
-      isProUnlocked = !isProUnlocked;
-      localStorage.setItem("neon_dodge_pro", isProUnlocked ? "1" : "0");
-      updateModeUI();
-    });
+  themeBtn.addEventListener("click", () => {
+    const nextIdx = (themeIndex + 1) % THEMES.length;
+    if (THEMES[nextIdx].proOnly && !isProUnlocked) {
+      playTone(240, 0.14, "square", 0.06);
+      spawnFloatingText(width / 2, height * 0.42, "PRO 모드에서 노을·심해 테마 해제!", "#facc15");
+      themeIndex = 0;
+    } else {
+      themeIndex = nextIdx;
+      playTone(currentTheme().basePitch * 1.25, 0.12, null, 0.08);
+    }
+    safeStorageSet("neon_dodge_theme", String(themeIndex));
+    updateThemeUI();
+  });
 
-    let bestScore = Number(localStorage.getItem("neon_dodge_best") || 0);
-    bestEl.textContent = bestScore;
+  let bestScore = Number(safeStorageGet("neon_dodge_best", "0")) || 0;
+  bestEl.textContent = bestScore;
 
-    let width = 0;
-    let height = 0;
-    let dpr = window.devicePixelRatio || 1;
+  let width = 360;
+  let height = 520;
+  let dpr = window.devicePixelRatio || 1;
 
-    const player = {
-      x: 180,
-      y: 420,
-      radius: 16,
-      speed: 350,
-      hasShield: false,
-      slowTimer: 0
-    };
+  const player = {
+    x: 180,
+    y: 420,
+    radius: 16,
+    speed: 365,
+    hasShield: false,
+    slowTimer: 0,
+    trail: [],
+    dashTimer: 0,
+    dashCooldown: 0,
+    dashDir: 0,
+    lastMoveDir: 1
+  };
 
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      width = rect.width;
-      height = rect.height;
-      dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      player.y = height - 64;
-      player.x = Math.max(player.radius + 6, Math.min(width - player.radius - 6, player.x));
+  const DASH_DURATION = 0.22;
+  const DASH_COOLDOWN = 1.6;
+  const DASH_SPEED = 980;
+
+  let particles = [];
+  let shockwaves = [];
+  let floatingTexts = [];
+  let bgObjects = [];
+  let gridOffset = 0;
+  let shakeTime = 0;
+  let shakeIntensity = 0;
+
+  let state = "ready";
+  let score = 0;
+  let combo = 0;
+  let maxCombo = 0;
+  let nearMissCount = 0;
+  let fissionCount = 0;
+  let obstacles = [];
+  let coins = [];
+  let powerups = [];
+  let spawnTimer = 0;
+  let coinTimer = 0;
+  let powerupTimer = 0;
+  let difficultyTime = 0;
+  let lastTime = performance.now();
+  let gameOverTimer = null;
+
+  const keys = { left: false, right: false };
+  let pointerActive = false;
+  let targetX = null;
+  let lastTapTime = 0;
+  let lastTapX = 0;
+
+  function triggerDash(preferredDir = 0) {
+    if (state !== "playing") return;
+    if (player.dashTimer > 0 || player.dashCooldown > 0) return;
+
+    let dir = preferredDir;
+    if (dir === 0) {
+      if (keys.left) dir = -1;
+      else if (keys.right) dir = 1;
+      else if (targetX !== null && Math.abs(targetX - player.x) > 8) {
+        dir = targetX < player.x ? -1 : 1;
+      } else {
+        dir = player.lastMoveDir || 1;
+      }
     }
 
-    let state = "ready";
-    let score = 0;
-    let combo = 0;
-    let obstacles = [];
-    let coins = [];
-    let powerups = [];
-    let spawnTimer = 0;
-    let coinTimer = 0;
-    let powerupTimer = 0;
-    let difficultyTime = 0;
-    let lastTime = 0;
+    player.dashDir = dir;
+    player.dashTimer = DASH_DURATION;
+    player.dashCooldown = DASH_COOLDOWN;
 
-    const keys = { left: false, right: false };
-    let pointerActive = false;
-    let targetX = null;
+    playDashSound();
+    triggerHaptic(22);
+    triggerShake(4, 0.1);
+    spawnParticles(player.x, player.y, currentTheme().dashColor, 16, 1.2);
+    spawnFloatingText(player.x, player.y - 22, "DASH!", currentTheme().dashColor);
+  }
 
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+  dashBtn.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    triggerDash();
+  });
+
+  function triggerShake(intensity = 6, duration = 0.18) {
+    shakeIntensity = Math.max(shakeIntensity, intensity);
+    shakeTime = Math.max(shakeTime, duration);
+  }
+
+  function spawnParticles(x, y, color, count = 14, speedScale = 1) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const speed = (60 + Math.random() * 165) * speedScale;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        radius: 2 + Math.random() * 3,
+        color,
+        life: 1.0,
+        decay: 1.8 + Math.random() * 1.2
+      });
+    }
+  }
+
+  function spawnShockwave(x, y, color, maxRadius = 56) {
+    shockwaves.push({
+      x,
+      y,
+      radius: 8,
+      maxRadius,
+      color,
+      life: 1.0
     });
+  }
 
-    window.addEventListener("keyup", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+  function spawnFloatingText(x, y, text, color = "#facc15") {
+    floatingTexts.push({
+      x,
+      y,
+      text,
+      color,
+      life: 1.0,
+      vy: -58
     });
+  }
 
-    canvas.addEventListener("pointerdown", (e) => {
-      pointerActive = true;
-      const rect = canvas.getBoundingClientRect();
-      targetX = e.clientX - rect.left;
-    });
+  function initBgObjects() {
+    bgObjects = [];
+    for (let i = 0; i < 38; i++) {
+      bgObjects.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: 1 + Math.random() * 2.4,
+        speed: 20 + Math.random() * 40,
+        alpha: 0.18 + Math.random() * 0.45,
+        wobble: Math.random() * Math.PI * 2
+      });
+    }
+  }
 
-    canvas.addEventListener("pointermove", (e) => {
-      if (!pointerActive) return;
-      const rect = canvas.getBoundingClientRect();
-      targetX = e.clientX - rect.left;
-    });
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    width = Math.max(200, rect.width || 360);
+    height = Math.max(300, rect.height || 520);
+    dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    player.y = height - 68;
+    player.x = Math.max(player.radius + 6, Math.min(width - player.radius - 6, player.x));
+    if (bgObjects.length === 0) initBgObjects();
+  }
 
-    window.addEventListener("pointerup", () => {
-      pointerActive = false;
-      targetX = null;
-    });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+      keys.left = true;
+      player.lastMoveDir = -1;
+    }
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+      keys.right = true;
+      player.lastMoveDir = 1;
+    }
+    if (e.key === " " || e.key === "Shift") {
+      if (state === "playing") {
+        e.preventDefault();
+        triggerDash();
+      } else if (e.key === " ") {
+        startGame();
+      }
+    }
+    if (e.key === "Enter" && state !== "playing") {
+      startGame();
+    }
+  });
 
-    function resetGame() {
-      score = 0;
-      combo = 0;
-      scoreEl.textContent = "0";
-      comboEl.textContent = "0";
-      obstacles = [];
-      coins = [];
-      powerups = [];
-      spawnTimer = 0;
-      coinTimer = 0.5;
-      powerupTimer = 3.5;
-      difficultyTime = 0;
-      player.hasShield = isProUnlocked; // PRO 시작 시 기본 방패 제공 예시
-      player.slowTimer = 0;
-      player.x = width / 2;
-      player.y = height - 64;
+  window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+    if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+  });
+
+  canvas.addEventListener("pointerdown", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const tapX = e.clientX - rect.left;
+    const now = performance.now();
+
+    if (state === "playing" && now - lastTapTime < 260 && Math.abs(tapX - lastTapX) < 75) {
+      const dir = tapX < player.x ? -1 : 1;
+      triggerDash(dir);
+      lastTapTime = 0;
+    } else {
+      lastTapTime = now;
+      lastTapX = tapX;
     }
 
-    function startGame() {
+    pointerActive = true;
+    targetX = tapX;
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    if (!pointerActive) return;
+    const rect = canvas.getBoundingClientRect();
+    targetX = e.clientX - rect.left;
+  });
+
+  window.addEventListener("pointerup", () => {
+    pointerActive = false;
+    targetX = null;
+  });
+
+  function resetGame() {
+    resizeCanvas();
+    if (gameOverTimer) {
+      clearTimeout(gameOverTimer);
+      gameOverTimer = null;
+    }
+    score = 0;
+    combo = 0;
+    maxCombo = 0;
+    nearMissCount = 0;
+    fissionCount = 0;
+    scoreEl.textContent = "0";
+    comboEl.textContent = "0";
+    obstacles = [];
+    coins = [];
+    powerups = [];
+    particles = [];
+    shockwaves = [];
+    floatingTexts = [];
+    shakeTime = 0;
+    shakeIntensity = 0;
+    spawnTimer = 0;
+    coinTimer = 0.5;
+    powerupTimer = 3.5;
+    difficultyTime = 0;
+    player.hasShield = isProUnlocked;
+    player.slowTimer = 0;
+    player.dashTimer = 0;
+    player.dashCooldown = 0;
+    player.trail = [];
+    player.x = width / 2;
+    player.y = height - 68;
+  }
+
+  function startGame(e) {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    try {
+      initAudio();
       resetGame();
       state = "playing";
       overlayEl.classList.add("hidden");
+      dashBtn.classList.remove("hidden");
       lastTime = performance.now();
-      playTone(520, 0.12, "triangle", 0.08);
+      playTone(currentTheme().basePitch, 0.14, null, 0.09, currentTheme().basePitch * 1.5);
+      triggerHaptic(20);
+    } catch (err) {
+      state = "playing";
+      overlayEl.classList.add("hidden");
+    }
+  }
+
+  function gameOver() {
+    const t = currentTheme();
+    playTone(220, 0.35, "sawtooth", 0.11, 75);
+    triggerShake(12, 0.35);
+    triggerHaptic([60, 40, 90]);
+    spawnParticles(player.x, player.y, t.obstacle, 28, 1.4);
+    spawnParticles(player.x, player.y, t.player, 16, 1.1);
+
+    state = "gameover";
+    dashBtn.classList.add("hidden");
+    const finalScore = Math.floor(score);
+    const isNewRecord = finalScore > bestScore && finalScore > 0;
+
+    if (isNewRecord) {
+      bestScore = finalScore;
+      safeStorageSet("neon_dodge_best", String(bestScore));
+      bestEl.textContent = bestScore;
+      badgeEl.textContent = "★ NEW RECORD! ★";
+      badgeEl.classList.add("new-record");
+    } else {
+      badgeEl.textContent = `핵분열 ${fissionCount}회 · 근접회피 ${nearMissCount}회 · 콤보 ${maxCombo}`;
+      badgeEl.classList.remove("new-record");
     }
 
-    function gameOver() {
-      playTone(180, 0.28, "sawtooth", 0.09);
-      state = "gameover";
-      const finalScore = Math.floor(score);
-      if (finalScore > bestScore) {
-        bestScore = finalScore;
-        localStorage.setItem("neon_dodge_best", String(bestScore));
-        bestEl.textContent = bestScore;
+    titleEl.textContent = "GAME OVER";
+    descEl.textContent = isNewRecord
+      ? "축하합니다! 새로운 최고 기록을 달성했습니다!"
+      : "핵분열로 갈라지는 평화·희망 조각들을 놓치지 마세요!";
+
+    tipBox.style.display = "none";
+    finalScoreVal.textContent = `${finalScore}점`;
+    finalBestVal.textContent = `${bestScore}점`;
+    resultGrid.style.display = "grid";
+    startBtn.textContent = "다시 도전하기";
+
+    gameOverTimer = setTimeout(() => {
+      if (state === "gameover") {
+        overlayEl.classList.remove("hidden");
       }
-      titleEl.textContent = "GAME OVER";
-      descEl.innerHTML = `이번 점수: <strong>${finalScore}점</strong> · 최대 콤보: <strong>${combo}</strong><br />최고 기록: <strong>${bestScore}점</strong>`;
-      startBtn.textContent = "다시 하기";
-      overlayEl.classList.remove("hidden");
+    }, 320);
+  }
+
+  startBtn.addEventListener("click", startGame);
+
+  function measureWordWidth(word, fontSpec) {
+    ctx.save();
+    ctx.font = fontSpec;
+    const w = ctx.measureText(word).width;
+    ctx.restore();
+    return w;
+  }
+
+  function spawnObstacle() {
+    const word = DANGER_WORDS[Math.floor(Math.random() * DANGER_WORDS.length)];
+    const speed = 190 + Math.min(difficultyTime * 11, 255) + Math.random() * 70;
+    const fontSpec = "900 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    const textW = measureWordWidth(word, fontSpec);
+    const h = 26;
+    const w = Math.min(Math.max(66, textW + 20), Math.max(80, width - 16));
+    const x = Math.random() * Math.max(8, width - w);
+    obstacles.push({ x, y: -h, w, h, speed, word, fontSpec, nearMissed: false });
+  }
+
+  function spawnCoin() {
+    const word = HOPE_WORDS[Math.floor(Math.random() * HOPE_WORDS.length)];
+    const fontSpec = "900 10px -apple-system, BlinkMacSystemFont, sans-serif";
+    const textW = measureWordWidth(word, fontSpec);
+    const r = Math.min(34, Math.max(22, textW * 0.56 + 10));
+    const x = r + 14 + Math.random() * Math.max(24, width - (r + 14) * 2);
+    const speed = 155 + Math.min(difficultyTime * 7.5, 140);
+    const canFission = Math.random() < 0.28;
+    const fissionY = height * (0.24 + Math.random() * 0.28);
+
+    coins.push({
+      x,
+      y: -r,
+      vx: (Math.random() - 0.5) * 26,
+      r,
+      speed,
+      word,
+      fontSpec,
+      isAtom: true,
+      isShard: false,
+      canFission,
+      fissionY,
+      fissioned: false,
+      orbitAngle: Math.random() * Math.PI * 2,
+      pulse: Math.random() * Math.PI * 2
+    });
+  }
+
+  function splitCoinAtom(parentCoin) {
+    const t = currentTheme();
+    parentCoin.fissioned = true;
+    fissionCount += 1;
+
+    const shardCount = Math.random() < 0.45 ? 4 : 3;
+    const shortLabel = parentCoin.word.split("(")[0];
+    const shardFont = "900 9.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    const shardR = Math.max(15, Math.min(21, measureWordWidth(shortLabel, shardFont) * 0.58 + 7));
+
+    for (let k = 0; k < shardCount; k++) {
+      const spreadRatio = shardCount === 1 ? 0 : (k / (shardCount - 1)) * 2 - 1;
+      const vx = spreadRatio * (78 + Math.random() * 35);
+      const vy = parentCoin.speed * (0.85 + Math.random() * 0.35);
+      const offsetX = spreadRatio * 12;
+
+      coins.push({
+        x: Math.max(shardR + 8, Math.min(width - shardR - 8, parentCoin.x + offsetX)),
+        y: parentCoin.y + (Math.random() - 0.5) * 8,
+        vx,
+        r: shardR,
+        speed: vy,
+        word: shortLabel,
+        fontSpec: shardFont,
+        isAtom: false,
+        isShard: true,
+        canFission: false,
+        fissionY: 9999,
+        fissioned: true,
+        orbitAngle: Math.random() * Math.PI * 2,
+        pulse: Math.random() * Math.PI * 2
+      });
     }
 
-    startBtn.addEventListener("click", startGame);
+    playFissionSound();
+    triggerHaptic(18);
+    spawnShockwave(parentCoin.x, parentCoin.y, t.fissionColor, 54);
+    spawnParticles(parentCoin.x, parentCoin.y, t.fissionColor, 16, 1.15);
+    spawnFloatingText(parentCoin.x, parentCoin.y - 16, `FISSION! ×${shardCount}`, t.fissionColor);
+  }
 
-    function spawnObstacle() {
-      const speed = 205 + Math.min(difficultyTime * 13, 280) + Math.random() * 85;
-      const w = 28 + Math.random() * 44;
-      const h = 20 + Math.random() * 14;
-      const x = Math.random() * Math.max(10, width - w);
-      obstacles.push({ x, y: -h, w, h, speed });
-    }
+  function spawnPowerup() {
+    const type = Math.random() < 0.5 ? "shield" : "slow";
+    const r = 17;
+    const x = r + 14 + Math.random() * Math.max(24, width - (r + 14) * 2);
+    const speed = 160;
+    powerups.push({ type, x, y: -r, r, speed });
+  }
 
-    function spawnCoin() {
-      const r = 10;
-      const x = r + 12 + Math.random() * Math.max(20, width - (r + 12) * 2);
-      const speed = 175 + Math.min(difficultyTime * 8, 160);
-      coins.push({ x, y: -r, r, speed });
-    }
+  function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
+    const closestX = Math.max(rx, Math.min(cx, rx + rw));
+    const closestY = Math.max(ry, Math.min(cy, ry + rh));
+    const dx = cx - closestX;
+    const dy = cy - closestY;
+    return dx * dx + dy * dy < cr * cr;
+  }
 
-    function spawnPowerup() {
-      const type = Math.random() < 0.5 ? "shield" : "slow";
-      const r = 12;
-      const x = r + 14 + Math.random() * Math.max(24, width - (r + 14) * 2);
-      const speed = 165;
-      powerups.push({ type, x, y: -r, r, speed });
-    }
+  function updateEffects(dt) {
+    const t = currentTheme();
+    gridOffset = (gridOffset + dt * 55) % 40;
 
-    function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
-      const closestX = Math.max(rx, Math.min(cx, rx + rw));
-      const closestY = Math.max(ry, Math.min(cy, ry + rh));
-      const dx = cx - closestX;
-      const dy = cy - closestY;
-      return dx * dx + dy * dy < cr * cr;
-    }
-
-    function update(dt) {
-      if (state !== "playing") return;
-
-      difficultyTime += dt;
-      if (player.slowTimer > 0) {
-        player.slowTimer = Math.max(0, player.slowTimer - dt);
+    for (const b of bgObjects) {
+      b.wobble += dt * 2.5;
+      if (t.id === "abyss") {
+        b.y -= b.speed * 0.8 * dt;
+        b.x += Math.sin(b.wobble) * 12 * dt;
+        if (b.y < -6) {
+          b.y = height + 6;
+          b.x = Math.random() * width;
+        }
+      } else {
+        b.y += b.speed * dt;
+        if (b.y > height + 6) {
+          b.y = -6;
+          b.x = Math.random() * width;
+        }
       }
+    }
 
-      const worldScale = player.slowTimer > 0 ? 0.55 : 1.0;
-      score += dt * (isProUnlocked ? 13 : 10);
-      scoreEl.textContent = Math.floor(score);
+    if (shakeTime > 0) {
+      shakeTime = Math.max(0, shakeTime - dt);
+      if (shakeTime === 0) shakeIntensity = 0;
+    }
 
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.radius += (sw.maxRadius - sw.radius) * Math.min(1, dt * 11);
+      sw.life -= 2.4 * dt;
+      if (sw.life <= 0) shockwaves.splice(i, 1);
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.94;
+      p.vy *= 0.94;
+      p.life -= p.decay * dt;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y += ft.vy * dt;
+      ft.life -= 1.35 * dt;
+      if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+  }
+
+  function update(dt) {
+    updateEffects(dt);
+    if (state !== "playing") return;
+
+    const t = currentTheme();
+    difficultyTime += dt;
+
+    if (player.slowTimer > 0) player.slowTimer = Math.max(0, player.slowTimer - dt);
+    if (player.dashCooldown > 0) player.dashCooldown = Math.max(0, player.dashCooldown - dt);
+
+    if (player.dashCooldown > 0) dashBtn.classList.add("cooldown");
+    else dashBtn.classList.remove("cooldown");
+
+    const worldScale = player.slowTimer > 0 ? 0.55 : 1.0;
+    score += dt * (isProUnlocked ? 13 : 10);
+    scoreEl.textContent = Math.floor(score);
+
+    const prevX = player.x;
+    if (player.dashTimer > 0) {
+      player.dashTimer = Math.max(0, player.dashTimer - dt);
+      player.x += player.dashDir * DASH_SPEED * dt;
+    } else {
       if (keys.left) player.x -= player.speed * dt;
       if (keys.right) player.x += player.speed * dt;
       if (pointerActive && targetX !== null) {
-        player.x += (targetX - player.x) * Math.min(1, dt * 15);
-      }
-
-      const margin = player.radius + 6;
-      player.x = Math.max(margin, Math.min(width - margin, player.x));
-
-      const spawnInterval = Math.max(0.26, 0.7 - difficultyTime * 0.018);
-      spawnTimer += dt * worldScale;
-      if (spawnTimer >= spawnInterval) {
-        spawnTimer = 0;
-        spawnObstacle();
-      }
-
-      for (let i = obstacles.length - 1; i >= 0; i--) {
-        const ob = obstacles[i];
-        ob.y += ob.speed * worldScale * dt;
-
-        if (circleRectCollide(player.x, player.y, player.radius * 0.85, ob.x, ob.y, ob.w, ob.h)) {
-          if (player.hasShield) {
-            player.hasShield = false;
-            obstacles.splice(i, 1);
-            playTone(300, 0.16, "square", 0.07);
-            continue;
-          } else {
-            gameOver();
-            return;
-          }
-        }
-        if (ob.y > height + 40) {
-          obstacles.splice(i, 1);
-        }
-      }
-
-      coinTimer += dt;
-      if (coinTimer >= 1.1) {
-        coinTimer = 0;
-        spawnCoin();
-      }
-
-      for (let i = coins.length - 1; i >= 0; i--) {
-        const c = coins[i];
-        c.y += c.speed * worldScale * dt;
-
-        const dx = player.x - c.x;
-        const dy = player.y - c.y;
-        const hitDist = player.radius + c.r;
-        if (dx * dx + dy * dy <= hitDist * hitDist) {
-          combo += 1;
-          comboEl.textContent = combo;
-          const bonus = Math.min(combo * 5, 50) + (isProUnlocked ? 15 : 0);
-          score += 20 + bonus;
-          scoreEl.textContent = Math.floor(score);
-          playTone(740 + Math.min(combo * 25, 400), 0.09, "sine", 0.07);
-          coins.splice(i, 1);
-          continue;
-        }
-        if (c.y > height + 30) {
-          combo = 0;
-          comboEl.textContent = "0";
-          coins.splice(i, 1);
-        }
-      }
-
-      powerupTimer += dt;
-      if (powerupTimer >= 5.5) {
-        powerupTimer = 0;
-        spawnPowerup();
-      }
-
-      for (let i = powerups.length - 1; i >= 0; i--) {
-        const p = powerups[i];
-        p.y += p.speed * worldScale * dt;
-
-        const dx = player.x - p.x;
-        const dy = player.y - p.y;
-        const hitDist = player.radius + p.r;
-        if (dx * dx + dy * dy <= hitDist * hitDist) {
-          if (p.type === "shield") {
-            player.hasShield = true;
-            playTone(600, 0.15, "triangle", 0.08);
-          } else {
-            player.slowTimer = isProUnlocked ? 5.0 : 3.5;
-            playTone(420, 0.18, "sine", 0.08);
-          }
-          powerups.splice(i, 1);
-          continue;
-        }
-        if (p.y > height + 30) {
-          powerups.splice(i, 1);
-        }
+        player.x += (targetX - player.x) * Math.min(1, dt * 16);
       }
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, width, height);
+    if (Math.abs(player.x - prevX) > 0.5) {
+      player.lastMoveDir = player.x > prevX ? 1 : -1;
+    }
 
-      if (player.slowTimer > 0) {
-        ctx.fillStyle = "rgba(139, 92, 246, 0.08)";
-        ctx.fillRect(0, 0, width, height);
+    const margin = player.radius + 6;
+    player.x = Math.max(margin, Math.min(width - margin, player.x));
+
+    player.trail.push({
+      x: player.x,
+      y: player.y,
+      alpha: player.dashTimer > 0 ? 0.85 : 0.45,
+      isDash: player.dashTimer > 0
+    });
+    const maxTrail = player.dashTimer > 0 ? 14 : 8;
+    while (player.trail.length > maxTrail) player.trail.shift();
+    for (const tr of player.trail) tr.alpha *= 0.86;
+
+    const spawnInterval = Math.max(0.35, 0.82 - difficultyTime * 0.015);
+    spawnTimer += dt * worldScale;
+    if (spawnTimer >= spawnInterval) {
+      spawnTimer = 0;
+      spawnObstacle();
+    }
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const ob = obstacles[i];
+      ob.y += ob.speed * worldScale * dt;
+
+      const isDirectHit = circleRectCollide(
+        player.x, player.y, player.radius * 0.82,
+        ob.x, ob.y, ob.w, ob.h
+      );
+
+      if (isDirectHit) {
+        if (player.dashTimer > 0) {
+          obstacles.splice(i, 1);
+          score += 40;
+          scoreEl.textContent = Math.floor(score);
+          playNearMissSound();
+          triggerHaptic(20);
+          spawnParticles(ob.x + ob.w / 2, ob.y + ob.h / 2, t.dashColor, 18, 1.3);
+          spawnFloatingText(player.x, player.y - 24, `CRUSH ${ob.word}! +40`, t.dashColor);
+          continue;
+        }
+        if (player.hasShield) {
+          player.hasShield = false;
+          obstacles.splice(i, 1);
+          playTone(320, 0.2, "square", 0.09, 140);
+          triggerShake(8, 0.22);
+          triggerHaptic([35, 30, 35]);
+          spawnParticles(player.x, player.y, "#60a5fa", 22, 1.25);
+          spawnFloatingText(player.x, player.y - 20, `BLOCKED ${ob.word}!`, "#60a5fa");
+          continue;
+        }
+        gameOver();
+        return;
       }
 
-      for (const c of coins) {
+      if (!ob.nearMissed) {
+        const isNear = circleRectCollide(
+          player.x, player.y, player.radius + 22,
+          ob.x, ob.y, ob.w, ob.h
+        );
+        if (isNear) {
+          ob.nearMissed = true;
+          nearMissCount += 1;
+          const nearBonus = 35 + (isProUnlocked ? 15 : 0);
+          score += nearBonus;
+          scoreEl.textContent = Math.floor(score);
+          playNearMissSound();
+          triggerHaptic(12);
+          spawnParticles(player.x, player.y - 10, t.nearMiss, 10, 0.9);
+          spawnFloatingText(player.x, player.y - 26, `CLOSE! +${nearBonus}`, t.nearMiss);
+        }
+      }
+
+      if (ob.y > height + 40) obstacles.splice(i, 1);
+    }
+
+    coinTimer += dt * worldScale;
+    if (coinTimer >= 1.25) {
+      coinTimer = 0;
+      spawnCoin();
+    }
+
+    for (let i = coins.length - 1; i >= 0; i--) {
+      const c = coins[i];
+      c.x += (c.vx || 0) * worldScale * dt;
+      c.y += c.speed * worldScale * dt;
+      c.pulse += dt * 6;
+      c.orbitAngle += dt * (c.canFission ? 6.5 : 3.2);
+
+      if (c.x < c.r + 6) {
+        c.x = c.r + 6;
+        c.vx = Math.abs(c.vx || 40);
+      } else if (c.x > width - c.r - 6) {
+        c.x = width - c.r - 6;
+        c.vx = -Math.abs(c.vx || 40);
+      }
+
+      if (c.isAtom && c.canFission && !c.fissioned && c.y >= c.fissionY) {
+        const parentCopy = { ...c };
+        coins.splice(i, 1);
+        splitCoinAtom(parentCopy);
+        continue;
+      }
+
+      const dx = player.x - c.x;
+      const dy = player.y - c.y;
+      const hitDist = player.radius + c.r + (player.dashTimer > 0 ? 8 : 0);
+      if (dx * dx + dy * dy <= hitDist * hitDist) {
+        combo += 1;
+        if (combo > maxCombo) maxCombo = combo;
+        comboEl.textContent = combo;
+
+        const shardBonus = c.isShard ? 10 : 0;
+        const bonus = Math.min(combo * 5, 50) + (isProUnlocked ? 15 : 0) + shardBonus;
+        const gained = 20 + bonus;
+        score += gained;
+        scoreEl.textContent = Math.floor(score);
+
+        playComboSound(combo);
+        triggerHaptic(15);
+        spawnParticles(c.x, c.y, c.isShard ? t.fissionColor : t.coin, 14, 1.0);
+        const label = combo >= 2 ? `${c.word} +${gained} (${combo}x)` : `${c.word} +${gained}`;
+        spawnFloatingText(c.x, c.y - 12, label, c.isShard ? t.fissionColor : t.coin);
+
+        if (combo % 5 === 0) triggerShake(4, 0.12);
+
+        coins.splice(i, 1);
+        continue;
+      }
+      if (c.y > height + 45) {
+        if (!c.isShard) {
+          combo = 0;
+          comboEl.textContent = "0";
+        }
+        coins.splice(i, 1);
+      }
+    }
+
+    powerupTimer += dt;
+    if (powerupTimer >= 5.5) {
+      powerupTimer = 0;
+      spawnPowerup();
+    }
+
+    for (let i = powerups.length - 1; i >= 0; i--) {
+      const p = powerups[i];
+      p.y += p.speed * worldScale * dt;
+
+      const dx = player.x - p.x;
+      const dy = player.y - p.y;
+      const hitDist = player.radius + p.r;
+      if (dx * dx + dy * dy <= hitDist * hitDist) {
+        triggerHaptic(25);
+        if (p.type === "shield") {
+          player.hasShield = true;
+          playTone(587.33, 0.18, "triangle", 0.09, 880);
+          spawnParticles(p.x, p.y, "#3b82f6", 18, 1.15);
+          spawnFloatingText(p.x, p.y - 12, "SHIELD ON!", "#60a5fa");
+        } else {
+          player.slowTimer = isProUnlocked ? 5.0 : 3.5;
+          playTone(440, 0.22, "sine", 0.09, 659.25);
+          spawnParticles(p.x, p.y, "#a855f7", 18, 1.15);
+          spawnFloatingText(p.x, p.y - 12, "SLOW MOTION!", "#c084fc");
+        }
+        powerups.splice(i, 1);
+        continue;
+      }
+      if (p.y > height + 40) powerups.splice(i, 1);
+    }
+  }
+
+  function drawBackground(t) {
+    const grad = ctx.createLinearGradient(0, 0, 0, height);
+    grad.addColorStop(0, t.bgTop);
+    grad.addColorStop(1, t.bgBottom);
+    ctx.fillStyle = grad;
+    ctx.fillRect(-20, -20, width + 40, height + 40);
+
+    if (t.id === "sunset") {
+      ctx.strokeStyle = "rgba(244, 114, 182, 0.14)";
+      ctx.lineWidth = 1;
+      for (let y = gridOffset; y < height; y += 40) {
         ctx.beginPath();
-        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-        ctx.fillStyle = "#facc15";
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "#fef08a";
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
         ctx.stroke();
       }
-
-      for (const p of powerups) {
+      for (let x = 0; x <= width; x += 48) {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.type === "shield" ? "#3b82f6" : "#a855f7";
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "#f8fafc";
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, height);
         ctx.stroke();
       }
+    }
 
-      for (const ob of obstacles) {
-        ctx.fillStyle = "#f43f5e";
+    for (const b of bgObjects) {
+      if (t.id === "abyss") {
+        ctx.strokeStyle = `rgba(94, 234, 212, ${b.alpha * 0.7})`;
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 6);
+        ctx.arc(b.x, b.y, b.size * 1.6, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = `rgba(226, 232, 240, ${b.alpha})`;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
         ctx.fill();
+      }
+    }
+  }
+
+  function draw() {
+    const t = currentTheme();
+    ctx.save();
+
+    if (shakeTime > 0) {
+      const dx = (Math.random() - 0.5) * 2 * shakeIntensity;
+      const dy = (Math.random() - 0.5) * 2 * shakeIntensity;
+      ctx.translate(dx, dy);
+    }
+
+    drawBackground(t);
+
+    if (player.slowTimer > 0) {
+      ctx.fillStyle = "rgba(139, 92, 246, 0.09)";
+      ctx.fillRect(0, 0, width, height);
+      ctx.strokeStyle = "rgba(168, 85, 247, 0.45)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, width - 4, height - 4);
+    }
+
+    for (const sw of shockwaves) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, sw.life * 0.8);
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    for (const c of coins) {
+      const glowRadius = c.r + Math.sin(c.pulse) * 1.5;
+      const mainColor = c.isShard ? t.fissionColor : t.coin;
+
+      ctx.save();
+      ctx.shadowColor = mainColor;
+      ctx.shadowBlur = c.isShard ? 9 : 13;
+
+      if (c.isAtom) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.canFission ? c.orbitAngle * 0.45 : 0.4);
+        ctx.strokeStyle = c.canFission
+          ? `rgba(103, 232, 249, 0.65)`
+          : `rgba(250, 204, 21, 0.35)`;
+        ctx.lineWidth = c.canFission ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, glowRadius + 5, (glowRadius + 5) * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (c.canFission) {
+          const ex = Math.cos(c.orbitAngle * 2.2) * (glowRadius + 5);
+          const ey = Math.sin(c.orbitAngle * 2.2) * ((glowRadius + 5) * 0.42);
+          ctx.fillStyle = t.fissionColor;
+          ctx.beginPath();
+          ctx.arc(ex, ey, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
 
       ctx.beginPath();
-      ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
-      ctx.fillStyle = isProUnlocked ? "#34d399" : "#38bdf8";
+      ctx.arc(c.x, c.y, glowRadius, 0, Math.PI * 2);
+      ctx.fillStyle = c.isShard ? "rgba(103, 232, 249, 0.24)" : "rgba(250, 204, 21, 0.24)";
       ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = "#e0f2fe";
+      ctx.lineWidth = c.isShard ? 1.8 : 2.2;
+      ctx.strokeStyle = mainColor;
       ctx.stroke();
 
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = c.isShard ? "#ecfeff" : "#fef9c3";
+      ctx.font = c.fontSpec;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(c.word, c.x, c.y + 0.5);
+      ctx.restore();
+    }
+
+    for (const p of powerups) {
+      const isShield = p.type === "shield";
+      ctx.save();
+      ctx.shadowColor = isShield ? "#3b82f6" : "#a855f7";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = isShield ? "#3b82f6" : "#a855f7";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#f8fafc";
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 8.5px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(isShield ? "GUARD" : "SLOW", p.x, p.y + 0.5);
+      ctx.restore();
+    }
+
+    for (const ob of obstacles) {
+      ctx.save();
+      ctx.shadowColor = t.obstacle;
+      ctx.shadowBlur = 9;
+      ctx.fillStyle = t.obstacle;
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 7);
+      } else {
+        ctx.rect(ob.x, ob.y, ob.w, ob.h);
+      }
+      ctx.fill();
+      ctx.strokeStyle = t.obstacleStroke;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#ffffff";
+      ctx.font = ob.fontSpec;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(ob.word, ob.x + ob.w / 2, ob.y + ob.h / 2 + 0.5);
+      ctx.restore();
+    }
+
+    const activeColor = isProUnlocked ? t.playerPro : t.player;
+    for (let i = 0; i < player.trail.length; i++) {
+      const tr = player.trail[i];
+      const ratio = (i + 1) / player.trail.length;
+      ctx.beginPath();
+      ctx.arc(tr.x, tr.y, player.radius * ratio * (tr.isDash ? 1.05 : 0.85), 0, Math.PI * 2);
+      ctx.fillStyle = tr.isDash ? t.dashColor : activeColor;
+      ctx.globalAlpha = tr.alpha * (tr.isDash ? 0.55 : 0.32);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    if (state !== "gameover") {
+      ctx.save();
+      ctx.shadowColor = player.dashTimer > 0 ? t.dashColor : activeColor;
+      ctx.shadowBlur = player.dashTimer > 0 ? 22 : 14;
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+      ctx.fillStyle = player.dashTimer > 0 ? "#ffffff" : activeColor;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#f8fafc";
+      ctx.stroke();
+      ctx.restore();
+
+      if (player.dashCooldown > 0) {
+        const progress = 1 - player.dashCooldown / DASH_COOLDOWN;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.radius + 9, Math.PI * 0.15, Math.PI * 0.15 + Math.PI * 0.7 * progress);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = t.dashColor;
+        ctx.stroke();
+      }
+
       if (player.hasShield) {
+        ctx.save();
+        ctx.shadowColor = "#60a5fa";
+        ctx.shadowBlur = 10;
         ctx.beginPath();
         ctx.arc(player.x, player.y, player.radius + 6, 0, Math.PI * 2);
         ctx.lineWidth = 2.5;
         ctx.strokeStyle = "#60a5fa";
         ctx.stroke();
+        ctx.restore();
       }
     }
 
+    for (const p of particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    for (const ft of floatingTexts) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.font = "800 13px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = ft.color;
+        ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+        ctx.shadowBlur = 4;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
     function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000 || 0);
-      lastTime = now;
-      update(dt);
-      draw();
+      const dt = Math.min(0.05, ((now || performance.now()) - lastTime) / 1000 || 0);
+      lastTime = now || performance.now();
+      try {
+        update(dt);
+        draw();
+      } catch (_) {}
       requestAnimationFrame(loop);
     }
 
     window.addEventListener("resize", resizeCanvas);
     resizeCanvas();
     requestAnimationFrame(loop);
-  </script>
+</script>
 </body>
 </html>
