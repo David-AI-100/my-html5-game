@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -27,18 +27,18 @@
     .top-bar {
       width: 100%;
       max-width: 420px;
-      padding: 8px 12px;
+      padding: 7px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      font-size: 13px;
+      font-size: 12.5px;
     }
     .stats {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       font-weight: 700;
-      flex-wrap: wrap;
+      white-space: nowrap;
     }
     .stats span {
       color: #38bdf8;
@@ -50,16 +50,19 @@
     .controls {
       display: flex;
       gap: 5px;
+      align-items: center;
+      flex-shrink: 0;
     }
     .btn-small {
       background: #1e293b;
       color: #e2e8f0;
       border: 1px solid #334155;
       border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 11.5px;
+      padding: 4px 7px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
       transition: background 0.15s, transform 0.1s;
     }
     .btn-small:active {
@@ -74,13 +77,71 @@
       border-color: #6366f1;
       color: #c7d2fe;
     }
+    .btn-small.speed-btn {
+      border-color: #f59e0b;
+      color: #fde68a;
+    }
+    .sub-hud {
+      width: 100%;
+      max-width: 420px;
+      padding: 0 12px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+    .rate-box {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .rate-ok { color: #34d399; }
+    .rate-fail { color: #fb7185; }
+    .fever-inline {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 125px;
+      font-variant-numeric: tabular-nums;
+    }
+    .fever-bar-bg {
+      flex: 1;
+      height: 7px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .fever-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #facc15, #f97316, #ef4444);
+      transition: width 0.12s linear;
+    }
+    .fever-bar-fill.locked {
+      background: linear-gradient(90deg, #475569, #64748b);
+    }
+    .fever-bar-fill.saiyan {
+      background: linear-gradient(90deg, #fde047, #f59e0b, #fef08a);
+      animation: saiyanPulse 0.18s infinite alternate;
+    }
+    @keyframes saiyanPulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.55); }
+    }
     .game-wrap {
       position: relative;
       width: 100%;
       max-width: 420px;
-      height: 73vh;
-      max-height: 690px;
-      min-height: 450px;
+      height: 70vh;
+      max-height: 675px;
+      min-height: 445px;
       border: 2px solid #334155;
       border-radius: 16px;
       overflow: hidden;
@@ -129,13 +190,13 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 13, 22, 0.78);
+      background: rgba(9, 13, 22, 0.82);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
       z-index: 10;
     }
     .overlay.hidden {
@@ -143,14 +204,14 @@
     }
     .modal-card {
       width: 100%;
-      max-width: 332px;
+      max-width: 344px;
       background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
       border: 1px solid #334155;
       border-radius: 20px;
-      padding: 24px 20px;
+      padding: 18px 16px;
       text-align: center;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      animation: cardPop 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: cardPop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
     }
     @keyframes cardPop {
       from { transform: scale(0.92) translateY(10px); opacity: 0; }
@@ -162,8 +223,8 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.6px;
-      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
       background: rgba(56, 189, 248, 0.15);
       color: #38bdf8;
       border: 1px solid rgba(56, 189, 248, 0.35);
@@ -179,8 +240,8 @@
       to { transform: scale(1.06); }
     }
     .modal-card h1 {
-      margin: 0 0 8px;
-      font-size: 25px;
+      margin: 0 0 6px;
+      font-size: 23px;
       font-weight: 900;
       letter-spacing: -0.5px;
       background: linear-gradient(90deg, #38bdf8, #818cf8);
@@ -188,67 +249,110 @@
       -webkit-text-fill-color: transparent;
     }
     .modal-card p {
-      margin: 0 0 14px;
-      font-size: 13px;
+      margin: 0 0 10px;
+      font-size: 12px;
       color: #cbd5e1;
-      line-height: 1.55;
+      line-height: 1.48;
     }
     .skill-tip {
       background: rgba(15, 23, 42, 0.72);
       border: 1px solid #334155;
       border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 16px;
-      font-size: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 11.5px;
       color: #e2e8f0;
       text-align: left;
-      line-height: 1.55;
+      line-height: 1.48;
     }
-    .skill-tip .danger-txt {
-      color: #fda4af;
+    .danger-txt { color: #fda4af; font-weight: 700; }
+    .hope-txt { color: #fde047; font-weight: 700; }
+    .fission-txt { color: #67e8f9; font-weight: 700; }
+
+    .quest-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      text-align: left;
+      font-size: 11px;
+    }
+    .quest-title {
+      font-weight: 800;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
+    .quest-item {
+      display: flex;
+      justify-content: space-between;
+      color: #cbd5e1;
+      margin: 2px 0;
+    }
+    .quest-item.done {
+      color: #34d399;
       font-weight: 700;
     }
-    .skill-tip .hope-txt {
-      color: #fde047;
-      font-weight: 700;
-    }
-    .skill-tip .fission-txt {
-      color: #67e8f9;
-      font-weight: 700;
-    }
+
     .score-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 7px;
+      margin-bottom: 10px;
     }
     .score-box {
       background: rgba(15, 23, 42, 0.75);
       border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 9px 8px;
+      border-radius: 10px;
+      padding: 7px 6px;
     }
     .score-box .label {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #94a3b8;
       margin-bottom: 2px;
     }
     .score-box .val {
-      font-size: 17px;
+      font-size: 15px;
       font-weight: 800;
       color: #f8fafc;
     }
     .score-box .val.highlight {
       color: #facc15;
     }
+
+    .modal-settings-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+    .setting-pill {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: #f1f5f9;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .setting-pill:active {
+      transform: scale(0.96);
+    }
+
     .play-btn {
       width: 100%;
       background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
       color: #ffffff;
       border: none;
       border-radius: 12px;
-      padding: 13px 24px;
-      font-size: 16px;
+      padding: 12px 20px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
@@ -257,9 +361,21 @@
     .play-btn:active {
       transform: scale(0.97);
     }
-    .hint {
+    .pro-unlock-btn {
       margin-top: 8px;
+      width: 100%;
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 10px;
+      padding: 8px 12px;
       font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .hint {
+      margin-top: 6px;
+      font-size: 11px;
       color: #94a3b8;
       text-align: center;
     }
@@ -268,98 +384,178 @@
 <body>
 <div class="top-bar">
   <div class="stats">
-    <div>점수 <span id="score">0</span></div>
-    <div>최고 <span id="best">0</span></div>
-    <div>콤보 <span id="combo" class="combo-val">0</span></div>
+    <div><span id="lblScore">점수</span> <span id="score">0</span></div>
+    <div><span id="lblBest">최고</span> <span id="best">0</span></div>
+    <div><span id="lblCombo">콤보</span> <span id="combo" class="combo-val">0</span></div>
   </div>
   <div class="controls">
+    <button id="speedBtn" class="btn-small speed-btn">속도 Lv.1</button>
     <button id="themeBtn" class="btn-small theme-btn">테마: 네온</button>
     <button id="soundBtn" class="btn-small">소리 ON</button>
     <button id="modeBtn" class="btn-small">FREE</button>
   </div>
 </div>
 
+<div class="sub-hud">
+  <div id="goldRateBox" class="rate-box">
+    <span>🪙</span>
+    <span id="rateSuccessText" class="rate-ok">성공 0%</span>
+    <span>/</span>
+    <span id="rateFailText" class="rate-fail">실패 0%</span>
+    <span id="rateCountText" style="color:#94a3b8;">(0/0)</span>
+  </div>
+  <div class="fever-inline">
+    <span id="feverLabel">SAIYAN 02:00</span>
+    <div class="fever-bar-bg">
+      <div id="feverBar" class="fever-bar-fill"></div>
+    </div>
+  </div>
+</div>
+
 <div class="game-wrap" id="gameWrap">
   <canvas id="gameCanvas"></canvas>
-  <button id="dashBtn" class="dash-btn hidden">DASH<br /><span style="font-size:9px;opacity:0.8">무적돌파</span></button>
+  <button id="dashBtn" class="dash-btn hidden">DASH<br /><span id="dashSub" style="font-size:9px;opacity:0.8">무적돌파</span></button>
 
   <div id="overlay" class="overlay">
     <div class="modal-card">
       <div id="badgeText" class="badge">ATOMIC FISSION ARCADE</div>
       <h1 id="titleText">NEON DODGE</h1>
       <p id="descText">
-        위험 단어를 피하고, 가끔 <strong>원자 핵분열</strong>로<br />
-        갈라지는 희망의 조각들을 쓸어 담으세요!
+        금 25개 단위로 조금씩 커지고 빨라지다 원상복귀!<br />
+        <strong>초사이어인</strong> 각성 시 2.2배 거대화 + 황금탄 연사!
       </p>
       <div id="tipBox" class="skill-tip">
-        ⚠️ <span class="danger-txt">AVOID:</span> 전쟁(war) · 공포(fear) · 위기(crisis) · GUERRA(war)<br />
-        ⚛️ <span class="fission-txt">FISSION:</span> 원자 궤도 공이 간혹 여러 작은 공으로 분열!<br />
-        ✨ <span class="hope-txt">CATCH:</span> 평화(peace) · 희망(hope) · 사랑(love) · PAZ(peace)
+        🪙 <span class="hope-txt">GOLD GROW (25):</span> <span id="tipFever">먹을수록 크기·속도 상승 → 25회 도달 시 원상복귀!</span><br />
+        ⚡ <span class="fission-txt">SUPER SAIYAN:</span> <span id="tipFission">2분→5분→7분 각성 · 2.2배 거대화 + 탄환 연사!</span><br />
+        👻 <span class="danger-txt">STEALTH:</span> <span id="tipDanger">중간 구간 투명화 후 재등장(진자·가속 포함)</span>
       </div>
+
+      <div id="questBox" class="quest-box">
+        <div id="questHeader" class="quest-title">도전 과제</div>
+        <div id="qFission" class="quest-item"><span>⚛️ 한 판 핵분열 4회</span><span id="qFissionVal">0/4</span></div>
+        <div id="qCombo" class="quest-item"><span>🔥 최대 콤보 12 달성</span><span id="qComboVal">0/12</span></div>
+        <div id="qNear" class="quest-item"><span>⚡ 근접 회피 8회 달성</span><span id="qNearVal">0/8</span></div>
+      </div>
+
       <div id="resultGrid" class="score-grid" style="display: none;">
         <div class="score-box">
-          <div class="label">이번 점수</div>
+          <div id="lblFinalScore" class="label">이번 점수</div>
           <div id="finalScoreVal" class="val">0</div>
         </div>
         <div class="score-box">
-          <div class="label">최고 기록</div>
+          <div id="lblFinalBest" class="label">최고 기록</div>
           <div id="finalBestVal" class="val highlight">0</div>
         </div>
+        <div class="score-box">
+          <div id="lblStatCombo" class="label">최대 콤보 / 핵분열</div>
+          <div id="statComboFission" class="val">0 / 0</div>
+        </div>
+        <div class="score-box">
+          <div id="lblStatNearTime" class="label">금 성공률 / 실패률</div>
+          <div id="statNearTime" class="val">0% / 0%</div>
+        </div>
       </div>
+
+      <div class="modal-settings-row">
+        <button id="langBtn" class="setting-pill">🌐 언어: 한국어</button>
+        <button id="packBtn" class="setting-pill">📦 단어팩: 평화</button>
+      </div>
+
       <button id="startBtn" class="play-btn">게임 시작</button>
+      <button id="proInfoBtn" class="pro-unlock-btn">PRO (1,000원) 혜택 · 잠금 해제 테스트</button>
     </div>
   </div>
 </div>
 
-<div class="hint">드래그: 이동 · 더블탭 / Space: 무적 대시</div>
+<div id="bottomHint" class="hint">드래그: 이동 · 금 25개마다 성장·가속 후 복귀 · 초사이어인 2.2배 거대탄환</div>
 
 <script>
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
 
+  const lblScore = document.getElementById("lblScore");
+  const lblBest = document.getElementById("lblBest");
+  const lblCombo = document.getElementById("lblCombo");
   const scoreEl = document.getElementById("score");
   const bestEl = document.getElementById("best");
   const comboEl = document.getElementById("combo");
+
+  const speedBtn = document.getElementById("speedBtn");
+  const packBtn = document.getElementById("packBtn");
+  const langBtn = document.getElementById("langBtn");
   const themeBtn = document.getElementById("themeBtn");
   const soundBtn = document.getElementById("soundBtn");
   const modeBtn = document.getElementById("modeBtn");
   const dashBtn = document.getElementById("dashBtn");
+  const dashSub = document.getElementById("dashSub");
+
+  const rateSuccessText = document.getElementById("rateSuccessText");
+  const rateFailText = document.getElementById("rateFailText");
+  const rateCountText = document.getElementById("rateCountText");
+
+  const feverLabel = document.getElementById("feverLabel");
+  const feverBar = document.getElementById("feverBar");
 
   const overlayEl = document.getElementById("overlay");
   const badgeEl = document.getElementById("badgeText");
   const titleEl = document.getElementById("titleText");
   const descEl = document.getElementById("descText");
   const tipBox = document.getElementById("tipBox");
+  const tipDanger = document.getElementById("tipDanger");
+  const tipFission = document.getElementById("tipFission");
+  const tipFever = document.getElementById("tipFever");
+
+  const questBox = document.getElementById("questBox");
+  const questHeader = document.getElementById("questHeader");
+  const qFission = document.getElementById("qFission");
+  const qCombo = document.getElementById("qCombo");
+  const qNear = document.getElementById("qNear");
+  const qFissionVal = document.getElementById("qFissionVal");
+  const qComboVal = document.getElementById("qComboVal");
+  const qNearVal = document.getElementById("qNearVal");
+
   const resultGrid = document.getElementById("resultGrid");
+  const lblFinalScore = document.getElementById("lblFinalScore");
+  const lblFinalBest = document.getElementById("lblFinalBest");
+  const lblStatCombo = document.getElementById("lblStatCombo");
+  const lblStatNearTime = document.getElementById("lblStatNearTime");
   const finalScoreVal = document.getElementById("finalScoreVal");
   const finalBestVal = document.getElementById("finalBestVal");
+  const statComboFission = document.getElementById("statComboFission");
+  const statNearTime = document.getElementById("statNearTime");
+
   const startBtn = document.getElementById("startBtn");
+  const proInfoBtn = document.getElementById("proInfoBtn");
+  const bottomHint = document.getElementById("bottomHint");
 
-  const DANGER_WORDS = [
-    "전쟁(war)",
-    "공포(fear)",
-    "위기(crisis)",
-    "혼란(chaos)",
-    "GUERRA(war)",
-    "GUERRE(war)",
-    "KRIEG(war)",
-    "PANIC(panic)",
-    "WWIII(war)",
-    "WWII(war)"
-  ];
-
-  const HOPE_WORDS = [
-    "평화(peace)",
-    "희망(hope)",
-    "사랑(love)",
-    "안정(calm)",
-    "PAZ(peace)",
-    "PAIX(peace)",
-    "FRIEDE(peace)",
-    "AMOR(love)",
-    "ESPOIR(hope)",
-    "LUCKY(lucky)"
-  ];
+  const WORD_PACKS = {
+    peace: {
+      koName: "평화",
+      enName: "PEACE",
+      danger: [
+        "전쟁(war)", "공포(fear)", "위기(crisis)", "혼란(chaos)",
+        "GUERRA(war)", "GUERRE(war)", "KRIEG(war)", "PANIC(panic)",
+        "WWIII(war)", "WWII(war)"
+      ],
+      hope: [
+        "평화(peace)", "희망(hope)", "사랑(love)", "안정(calm)",
+        "PAZ(peace)", "PAIX(peace)", "FRIEDE(peace)", "AMOR(love)",
+        "ESPOIR(hope)", "LUCKY(lucky)"
+      ]
+    },
+    cosmos: {
+      koName: "우주",
+      enName: "COSMOS",
+      danger: [
+        "블랙홀(hole)", "초신성(nova)", "소행성(rock)", "충격파(shock)",
+        "SOLAR FLARE", "RADIATION", "COLLAPSE", "METEOR"
+      ],
+      hope: [
+        "항성(star)", "성운(nebula)", "궤도(orbit)", "광자(photon)",
+        "AURORA", "COMET", "PULSAR", "GALAXY"
+      ]
+    }
+  };
 
   function safeStorageGet(key, fallback = "") {
     try {
@@ -376,10 +572,14 @@
     } catch (_) {}
   }
 
+  let lang = safeStorageGet("neon_dodge_lang", "ko") === "en" ? "en" : "ko";
+  let wordPackKey = safeStorageGet("neon_dodge_pack", "peace") === "cosmos" ? "cosmos" : "peace";
+
   const THEMES = [
     {
       id: "neon",
-      name: "네온",
+      koName: "네온",
+      enName: "NEON",
       proOnly: false,
       bgTop: "#1e293b",
       bgBottom: "#090d16",
@@ -396,7 +596,8 @@
     },
     {
       id: "sunset",
-      name: "노을",
+      koName: "노을",
+      enName: "SUNSET",
       proOnly: true,
       bgTop: "#3b1236",
       bgBottom: "#120718",
@@ -413,7 +614,8 @@
     },
     {
       id: "abyss",
-      name: "심해",
+      koName: "심해",
+      enName: "ABYSS",
       proOnly: true,
       bgTop: "#083344",
       bgBottom: "#020c14",
@@ -435,15 +637,196 @@
   if (themeIndex < 0 || themeIndex >= THEMES.length) themeIndex = 0;
   if (!isProUnlocked && THEMES[themeIndex].proOnly) themeIndex = 0;
 
+  const FREE_MAX_SPEED = 3;
+  const PRO_MAX_SPEED = 10;
+  let speedLevel = Number(safeStorageGet("neon_dodge_speed", "1")) || 1;
+  if (speedLevel < 1) speedLevel = 1;
+  if (!isProUnlocked && speedLevel > FREE_MAX_SPEED) speedLevel = FREE_MAX_SPEED;
+  if (speedLevel > PRO_MAX_SPEED) speedLevel = PRO_MAX_SPEED;
+
+  function getSpeedMultiplier() {
+    return 1 + (speedLevel - 1) * 0.12;
+  }
+
+  function updateSpeedUI() {
+    const maxAllowed = isProUnlocked ? PRO_MAX_SPEED : FREE_MAX_SPEED;
+    speedBtn.textContent = lang === "en" ? `SPD ${speedLevel}/${maxAllowed}` : `속도 Lv.${speedLevel}`;
+  }
+
+  let quests = {
+    fissionDone: safeStorageGet("neon_dodge_q_fission", "0") === "1",
+    comboDone: safeStorageGet("neon_dodge_q_combo", "0") === "1",
+    nearDone: safeStorageGet("neon_dodge_q_near", "0") === "1"
+  };
+
+  let goldTotalCount = 0;
+  let goldCaughtCount = 0;
+  let goldMissedCount = 0;
+
+  function getGoldRates() {
+    const activeOnScreen = coins.length;
+    const totalSeen = Math.max(goldCaughtCount + goldMissedCount + activeOnScreen, goldTotalCount);
+    if (totalSeen <= 0) {
+      return { successPct: 0, failPct: 0, caught: 0, total: 0 };
+    }
+    const successPct = Math.round((goldCaughtCount / totalSeen) * 100);
+    const failPct = Math.max(0, 100 - successPct);
+    return { successPct, failPct, caught: goldCaughtCount, total: totalSeen };
+  }
+
+  function updateGoldRateUI() {
+    const r = getGoldRates();
+    if (lang === "en") {
+      rateSuccessText.textContent = `WIN ${r.successPct}%`;
+      rateFailText.textContent = `MISS ${r.failPct}%`;
+    } else {
+      rateSuccessText.textContent = `성공 ${r.successPct}%`;
+      rateFailText.textContent = `실패 ${r.failPct}%`;
+    }
+    rateCountText.textContent = `(${r.caught}/${r.total})`;
+  }
+
   function currentTheme() {
     return THEMES[themeIndex] || THEMES[0];
   }
 
+  function themeLabel(t) {
+    return lang === "en" ? t.enName : t.koName;
+  }
+
   function updateThemeUI() {
     const t = currentTheme();
-    themeBtn.textContent = `테마: ${t.name}`;
+    themeBtn.textContent = lang === "en" ? themeLabel(t) : `테마:${themeLabel(t)}`;
     dashBtn.style.borderColor = isProUnlocked ? t.playerPro : t.player;
   }
+
+  function updateQuestUI() {
+    questHeader.textContent = lang === "en" ? "MISSIONS" : "도전 과제";
+    qFission.className = "quest-item" + (quests.fissionDone ? " done" : "");
+    qCombo.className = "quest-item" + (quests.comboDone ? " done" : "");
+    qNear.className = "quest-item" + (quests.nearDone ? " done" : "");
+
+    qFission.firstChild.textContent = lang === "en" ? "⚛️ 4 Fissions in 1 run" : "⚛️ 한 판 핵분열 4회";
+    qCombo.firstChild.textContent = lang === "en" ? "🔥 Reach 12 Combo" : "🔥 최대 콤보 12 달성";
+    qNear.firstChild.textContent = lang === "en" ? "⚡ 8 Close Dodges" : "⚡ 근접 회피 8회 달성";
+
+    qFissionVal.textContent = quests.fissionDone ? "CLEAR" : `${Math.min(fissionCount, 4)}/4`;
+    qComboVal.textContent = quests.comboDone ? "CLEAR" : `${Math.min(maxCombo, 12)}/12`;
+    qNearVal.textContent = quests.nearDone ? "CLEAR" : `${Math.min(nearMissCount, 8)}/8`;
+  }
+
+  function applyLocalization() {
+    document.documentElement.lang = lang;
+    lblScore.textContent = lang === "en" ? "SCORE" : "점수";
+    lblBest.textContent = lang === "en" ? "BEST" : "최고";
+    lblCombo.textContent = lang === "en" ? "COMBO" : "콤보";
+
+    const p = WORD_PACKS[wordPackKey];
+    langBtn.textContent = lang === "en" ? "🌐 LANG: EN" : "🌐 언어: 한국어";
+    packBtn.textContent = lang === "en" ? `📦 PACK: ${p.enName}` : `📦 단어팩: ${p.koName}`;
+    soundBtn.textContent = soundOn ? (lang === "en" ? "SFX ON" : "소리 ON") : (lang === "en" ? "SFX OFF" : "소리 OFF");
+    dashSub.textContent = lang === "en" ? "INVULN" : "무적돌파";
+
+    tipDanger.textContent = lang === "en" ? "Fade mid-fall & reappear (sway/surge)" : "중간 구간 투명화 후 재등장(진자·가속 포함)";
+    tipFission.textContent = lang === "en" ? "2m→5m→7m · 2.2x size + shots + magnet!" : "2분→5분→7분 각성 · 2.2배 거대화 + 탄환 연사!";
+    tipFever.textContent = lang === "en" ? "Grow & speed up per gold → reset at 25!" : "먹을수록 크기·속도 상승 → 25회 도달 시 원상복귀!";
+
+    lblFinalScore.textContent = lang === "en" ? "SCORE" : "이번 점수";
+    lblFinalBest.textContent = lang === "en" ? "BEST" : "최고 기록";
+    lblStatCombo.textContent = lang === "en" ? "MAX COMBO / FISSION" : "최대 콤보 / 핵분열";
+    lblStatNearTime.textContent = lang === "en" ? "GOLD WIN / MISS" : "금 성공률 / 실패률";
+
+    proInfoBtn.textContent = isProUnlocked
+      ? (lang === "en" ? "PRO (₩1,000) ACTIVE · Test Toggle" : "PRO (1,000원) 활성 중 · 테스트 전환")
+      : (lang === "en" ? "PRO (₩1,000): Lv.1~10 + Guard + Themes" : "PRO (1,000원): 1~10단계·가드·테마·보너스");
+
+    bottomHint.textContent = lang === "en"
+      ? "Drag: Move · Grow & speed up every 25 gold · Saiyan 2.2x"
+      : "드래그: 이동 · 금 25개마다 성장·가속 후 복귀 · 초사이어인 2.2배 거대탄환";
+
+    if (state === "ready") {
+      badgeEl.textContent = "ATOMIC FISSION ARCADE";
+      descEl.innerHTML = lang === "en"
+        ? "Grow & speed up every 25 gold, then reset!<br /><strong>SUPER SAIYAN</strong> gives 2.2x size + gold shots!"
+        : "금 25개 단위로 조금씩 커지고 빨라지다 원상복귀!<br /><strong>초사이어인</strong> 각성 시 2.2배 거대화 + 황금탄 연사!";
+      startBtn.textContent = lang === "en" ? "START GAME" : "게임 시작";
+    } else if (state === "gameover") {
+      const r = getGoldRates();
+      const finalScore = Math.floor(score);
+      if (finalScore >= bestScore && finalScore > 0) {
+        badgeEl.textContent = "★ NEW RECORD! ★";
+      } else {
+        badgeEl.textContent = lang === "en"
+          ? `SPD Lv.${speedLevel} · ${runTime.toFixed(1)}s`
+          : `속도 Lv.${speedLevel} · ${runTime.toFixed(1)}초`;
+      }
+      descEl.textContent = (finalScore >= bestScore && finalScore > 0)
+        ? (lang === "en" ? "New high score! Great reflexes!" : "축하합니다! 새로운 최고 기록을 달성했습니다!")
+        : (lang === "en" ? "Raise speed level or sweep GOLD RUSH!" : "속도 단계를 높이거나 GOLD RUSH 금을 쓸어 담아보세요!");
+      finalScoreVal.textContent = lang === "en" ? `${finalScore}` : `${finalScore}점`;
+      finalBestVal.textContent = lang === "en" ? `${bestScore}` : `${bestScore}점`;
+      statNearTime.textContent = `${r.successPct}% / ${r.failPct}%`;
+      startBtn.textContent = lang === "en" ? "PLAY AGAIN" : "다시 도전하기";
+    }
+
+    updateSpeedUI();
+    updateThemeUI();
+    updateModeUI();
+    updateQuestUI();
+    updateGoldRateUI();
+    updateFeverUI();
+  }
+
+  function setProUnlocked(unlocked, source = "billing") {
+    isProUnlocked = Boolean(unlocked);
+    safeStorageSet("neon_dodge_pro", isProUnlocked ? "1" : "0");
+    if (!isProUnlocked) {
+      if (currentTheme().proOnly) {
+        themeIndex = 0;
+        safeStorageSet("neon_dodge_theme", "0");
+      }
+      if (speedLevel > FREE_MAX_SPEED) {
+        speedLevel = FREE_MAX_SPEED;
+        safeStorageSet("neon_dodge_speed", String(speedLevel));
+      }
+    }
+    updateModeUI();
+    updateSpeedUI();
+    updateThemeUI();
+    applyLocalization();
+    if (source !== "init") {
+      spawnFloatingText(
+        width / 2,
+        height * 0.36,
+        isProUnlocked ? "PRO (1,000원) UNLOCKED!" : "FREE MODE (MAX Lv.3)",
+        isProUnlocked ? "#34d399" : "#cbd5e1"
+      );
+    }
+  }
+
+  speedBtn.addEventListener("click", () => {
+    const maxAllowed = isProUnlocked ? PRO_MAX_SPEED : FREE_MAX_SPEED;
+    if (speedLevel < maxAllowed) {
+      speedLevel += 1;
+    } else if (!isProUnlocked && speedLevel === FREE_MAX_SPEED) {
+      playTone(260, 0.14, "square", 0.06);
+      spawnFloatingText(
+        width / 2,
+        height * 0.40,
+        lang === "en" ? "Lv.4~10 requires PRO (₩1,000)!" : "4~10단계는 1,000원 PRO 전용입니다!",
+        "#facc15"
+      );
+      speedLevel = 1;
+    } else {
+      speedLevel = 1;
+    }
+    safeStorageSet("neon_dodge_speed", String(speedLevel));
+    playTone(440 + speedLevel * 45, 0.09, "triangle", 0.07);
+    updateSpeedUI();
+    if (state === "playing") {
+      spawnFloatingText(player.x, player.y - 26, `SPEED Lv.${speedLevel}`, "#fde68a");
+    }
+  });
 
   let soundOn = true;
   let audioCtx = null;
@@ -484,6 +867,14 @@
     } catch (_) {}
   }
 
+  function playShotSound() {
+    playTone(920, 0.055, "square", 0.032, 1380);
+  }
+
+  function playGrowthResetSound() {
+    playTone(784, 0.11, "triangle", 0.08, 392);
+  }
+
   function playComboSound(currentCombo) {
     const base = currentTheme().basePitch;
     const step = Math.min(Math.max(0, currentCombo - 1), 16);
@@ -504,38 +895,60 @@
     setTimeout(() => playTone(630, 0.12, "triangle", 0.07, 1180), 45);
   }
 
+  function playSaiyanSound() {
+    playTone(392, 0.14, "sawtooth", 0.09, 784);
+    setTimeout(() => playTone(587.33, 0.16, "sawtooth", 0.09, 1046.5), 80);
+    setTimeout(() => playTone(784, 0.22, "triangle", 0.1, 1318.5), 160);
+  }
+
+  function playGoldRushSound() {
+    playTone(659.25, 0.12, "triangle", 0.09, 987.77);
+    setTimeout(() => playTone(880, 0.16, "triangle", 0.09, 1318.5), 90);
+  }
+
   function triggerHaptic(pattern) {
     try {
       if (navigator.vibrate) navigator.vibrate(pattern);
     } catch (_) {}
   }
 
+  packBtn.addEventListener("click", () => {
+    wordPackKey = wordPackKey === "peace" ? "cosmos" : "peace";
+    safeStorageSet("neon_dodge_pack", wordPackKey);
+    playTone(600, 0.09, "sine", 0.07);
+    applyLocalization();
+  });
+
+  langBtn.addEventListener("click", () => {
+    lang = lang === "ko" ? "en" : "ko";
+    safeStorageSet("neon_dodge_lang", lang);
+    playTone(540, 0.09, "sine", 0.07);
+    applyLocalization();
+  });
+
   soundBtn.addEventListener("click", () => {
     soundOn = !soundOn;
-    soundBtn.textContent = soundOn ? "소리 ON" : "소리 OFF";
+    soundBtn.textContent = soundOn ? (lang === "en" ? "SFX ON" : "소리 ON") : (lang === "en" ? "SFX OFF" : "소리 OFF");
     if (soundOn) playTone(660, 0.08, "sine", 0.06);
   });
 
   function updateModeUI() {
     if (isProUnlocked) {
-      modeBtn.textContent = "PRO (1,000원)";
+      modeBtn.textContent = "PRO";
       modeBtn.classList.add("pro");
     } else {
       modeBtn.textContent = "FREE";
       modeBtn.classList.remove("pro");
-      if (THEMES[themeIndex].proOnly) {
-        themeIndex = 0;
-        safeStorageSet("neon_dodge_theme", "0");
-      }
     }
-    updateThemeUI();
   }
-  updateModeUI();
 
   modeBtn.addEventListener("click", () => {
-    isProUnlocked = !isProUnlocked;
-    safeStorageSet("neon_dodge_pro", isProUnlocked ? "1" : "0");
-    updateModeUI();
+    setProUnlocked(!isProUnlocked, "test_toggle");
+    playTone(isProUnlocked ? 784 : 440, 0.1, "triangle", 0.07);
+  });
+
+  proInfoBtn.addEventListener("click", () => {
+    setProUnlocked(!isProUnlocked, "modal_test");
     playTone(isProUnlocked ? 784 : 440, 0.1, "triangle", 0.07);
   });
 
@@ -543,13 +956,17 @@
     const nextIdx = (themeIndex + 1) % THEMES.length;
     if (THEMES[nextIdx].proOnly && !isProUnlocked) {
       playTone(240, 0.14, "square", 0.06);
-      spawnFloatingText(width / 2, height * 0.42, "PRO 모드에서 노을·심해 테마 해제!", "#facc15");
-      themeIndex = 0;
-    } else {
-      themeIndex = nextIdx;
-      playTone(currentTheme().basePitch * 1.25, 0.12, null, 0.08);
+      spawnFloatingText(
+        width / 2,
+        height * 0.42,
+        lang === "en" ? `PRO (₩1,000) only: ${THEMES[nextIdx].enName}` : `1,000원 PRO 전용: ${THEMES[nextIdx].koName} 테마`,
+        "#facc15"
+      );
+      return;
     }
+    themeIndex = nextIdx;
     safeStorageSet("neon_dodge_theme", String(themeIndex));
+    playTone(currentTheme().basePitch * 1.25, 0.12, null, 0.08);
     updateThemeUI();
   });
 
@@ -560,11 +977,53 @@
   let height = 520;
   let dpr = window.devicePixelRatio || 1;
 
+  // 금 25개 단위로 조금씩 커지고 빨라지다 최고치 도달 시 원상복귀
+  const BASE_PLAYER_RADIUS = 15;
+  const BASE_PLAYER_SPEED = 365;
+  const MAX_GOLD_GROW_STEPS = 25;
+  const SAIYAN_SIZE_SCALE = 2.2;
+
+  let goldGrowthStep = 0;
+
+  function getGrowthScale() {
+    return 1 + (goldGrowthStep / MAX_GOLD_GROW_STEPS) * 0.6;
+  }
+
+  function getGrowthSpeedScale() {
+    return 1 + (goldGrowthStep / MAX_GOLD_GROW_STEPS) * 0.55;
+  }
+
+  function getActivePlayerRadius() {
+    const grownR = BASE_PLAYER_RADIUS * getGrowthScale();
+    return saiyanTimer > 0 ? grownR * SAIYAN_SIZE_SCALE : grownR;
+  }
+
+  function getActiveMoveSpeed() {
+    const spdMult = 1 + (speedLevel - 1) * 0.04;
+    const saiyanMult = saiyanTimer > 0 ? 1.32 : 1.0;
+    return BASE_PLAYER_SPEED * getGrowthSpeedScale() * spdMult * saiyanMult;
+  }
+
+  function advanceGoldGrowth() {
+    goldGrowthStep += 1;
+    if (goldGrowthStep >= MAX_GOLD_GROW_STEPS) {
+      goldGrowthStep = 0;
+      playGrowthResetSound();
+      spawnParticles(player.x, player.y, "#67e8f9", 18, 1.1);
+      spawnFloatingText(
+        player.x,
+        player.y - 28,
+        lang === "en" ? "25 MAX! SIZE & SPEED RESET" : "25회 달성! 크기·속도 원상복귀",
+        "#67e8f9"
+      );
+    }
+  }
+
   const player = {
     x: 180,
     y: 420,
-    radius: 16,
-    speed: 365,
+    radius: BASE_PLAYER_RADIUS,
+    speed: BASE_PLAYER_SPEED,
     hasShield: false,
     slowTimer: 0,
     trail: [],
@@ -577,6 +1036,34 @@
   const DASH_DURATION = 0.22;
   const DASH_COOLDOWN = 1.6;
   const DASH_SPEED = 980;
+
+  const SAIYAN_INTERVALS = [120, 300, 420];
+  const SAIYAN_DURATION = 5.0;
+  let saiyanCharge = 0;
+  let saiyanTimer = 0;
+  let saiyanTriggerCount = 0;
+  let saiyanUnlockCooldown = SAIYAN_INTERVALS[0];
+  let saiyanFireTimer = 0;
+  const SAIYAN_FIRE_INTERVAL = 0.11;
+  let bullets = [];
+
+  function getNextSaiyanCooldown(triggerIndex) {
+    if (triggerIndex < SAIYAN_INTERVALS.length) {
+      return SAIYAN_INTERVALS[triggerIndex];
+    }
+    return SAIYAN_INTERVALS[SAIYAN_INTERVALS.length - 1] + (triggerIndex - SAIYAN_INTERVALS.length + 1) * 120;
+  }
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  }
+
+  let goldRushTimer = 0;
+  let goldRushCooldown = 18.0;
+  const GOLD_RUSH_DURATION = 5.0;
 
   let particles = [];
   let shockwaves = [];
@@ -592,12 +1079,13 @@
   let maxCombo = 0;
   let nearMissCount = 0;
   let fissionCount = 0;
+  let runTime = 0;
   let obstacles = [];
   let coins = [];
   let powerups = [];
   let spawnTimer = 0;
   let coinTimer = 0;
-  let powerupTimer = 0;
+  let powerupTimer = 3.5;
   let difficultyTime = 0;
   let lastTime = performance.now();
   let gameOverTimer = null;
@@ -607,6 +1095,141 @@
   let targetX = null;
   let lastTapTime = 0;
   let lastTapX = 0;
+
+  function updateFeverUI() {
+    if (saiyanTimer > 0) {
+      const pct = Math.max(0, Math.min(100, (saiyanTimer / SAIYAN_DURATION) * 100));
+      feverBar.style.width = `${pct}%`;
+      feverBar.classList.remove("locked");
+      feverBar.classList.add("saiyan");
+      feverLabel.textContent = `SAIYAN! ${saiyanTimer.toFixed(1)}s`;
+      feverLabel.style.color = "#fde047";
+    } else if (saiyanUnlockCooldown > 0) {
+      const pct = Math.max(0, Math.min(100, saiyanCharge));
+      feverBar.style.width = `${pct}%`;
+      feverBar.classList.remove("saiyan");
+      feverBar.classList.add("locked");
+      feverLabel.textContent = `SAIYAN ${formatMMSS(saiyanUnlockCooldown)}`;
+      feverLabel.style.color = "#94a3b8";
+    } else {
+      const pct = Math.max(0, Math.min(100, saiyanCharge));
+      feverBar.style.width = `${pct}%`;
+      feverBar.classList.remove("saiyan", "locked");
+      feverLabel.textContent = `SAIYAN ${Math.floor(pct)}%`;
+      feverLabel.style.color = "#facc15";
+    }
+  }
+
+  function fireSaiyanBullet() {
+    const r = getActivePlayerRadius();
+    bullets.push({
+      x: player.x,
+      y: player.y - r - 8,
+      vx: 0,
+      vy: -760,
+      r: 6.5
+    });
+    playShotSound();
+  }
+
+  function tryActivateSaiyan() {
+    if (saiyanTimer > 0 || saiyanUnlockCooldown > 0 || saiyanCharge < 100) return false;
+    saiyanCharge = 0;
+    saiyanTimer = SAIYAN_DURATION;
+    saiyanTriggerCount += 1;
+    saiyanUnlockCooldown = getNextSaiyanCooldown(saiyanTriggerCount);
+    saiyanFireTimer = 0;
+    player.radius = getActivePlayerRadius();
+    fireSaiyanBullet();
+
+    playSaiyanSound();
+    triggerShake(9, 0.28);
+    triggerHaptic([35, 20, 50]);
+    spawnShockwave(player.x, player.y, "#fde047", 130);
+    spawnParticles(player.x, player.y, "#fde047", 30, 1.6);
+    spawnFloatingText(
+      player.x,
+      player.y - player.radius - 16,
+      lang === "en" ? "GIANT SAIYAN 2.2x!" : "초사이어인 2.2배 각성!",
+      "#fde047"
+    );
+    updateFeverUI();
+    return true;
+  }
+
+  function addSaiyanCharge(amount) {
+    if (saiyanTimer > 0) return;
+    saiyanCharge = Math.min(100, saiyanCharge + amount);
+    if (saiyanCharge >= 100 && saiyanUnlockCooldown <= 0) {
+      tryActivateSaiyan();
+    } else {
+      updateFeverUI();
+    }
+  }
+
+  function startGoldRush() {
+    goldRushTimer = GOLD_RUSH_DURATION;
+    goldRushCooldown = 22.0;
+    for (const ob of obstacles) {
+      goldTotalCount += 1;
+      coins.push({
+        x: Math.max(20, Math.min(width - 20, ob.x + ob.w / 2)),
+        y: ob.y + ob.h / 2,
+        vx: (Math.random() - 0.5) * 40,
+        r: 17,
+        speed: 190,
+        word: "GOLD",
+        fontSpec: "900 9.5px -apple-system, BlinkMacSystemFont, sans-serif",
+        isAtom: false,
+        isShard: true,
+        isGoldRushCoin: true,
+        canFission: false,
+        fissionY: 9999,
+        fissioned: true,
+        orbitAngle: 0,
+        pulse: Math.random() * Math.PI * 2
+      });
+    }
+    obstacles = [];
+    updateGoldRateUI();
+    playGoldRushSound();
+    triggerHaptic([25, 25, 45]);
+    spawnFloatingText(
+      width / 2,
+      height * 0.24,
+      lang === "en" ? "GOLD RUSH! BONUS!" : "GOLD RUSH! 금 폭우!",
+      "#facc15"
+    );
+  }
+
+  function reduceDashCooldown(sec) {
+    if (player.dashCooldown > 0) {
+      player.dashCooldown = Math.max(0, player.dashCooldown - sec);
+    }
+  }
+
+  function checkQuestProgress() {
+    let changed = false;
+    if (!quests.fissionDone && fissionCount >= 4) {
+      quests.fissionDone = true;
+      safeStorageSet("neon_dodge_q_fission", "1");
+      changed = true;
+      spawnFloatingText(width / 2, height * 0.28, "MISSION CLEAR: FISSION ×4!", "#34d399");
+    }
+    if (!quests.comboDone && maxCombo >= 12) {
+      quests.comboDone = true;
+      safeStorageSet("neon_dodge_q_combo", "1");
+      changed = true;
+      spawnFloatingText(width / 2, height * 0.33, "MISSION CLEAR: 12 COMBO!", "#34d399");
+    }
+    if (!quests.nearDone && nearMissCount >= 8) {
+      quests.nearDone = true;
+      safeStorageSet("neon_dodge_q_near", "1");
+      changed = true;
+      spawnFloatingText(width / 2, height * 0.38, "MISSION CLEAR: 8 CLOSE!", "#34d399");
+    }
+    if (changed) updateQuestUI();
+  }
 
   function triggerDash(preferredDir = 0) {
     if (state !== "playing") return;
@@ -631,7 +1254,7 @@
     triggerHaptic(22);
     triggerShake(4, 0.1);
     spawnParticles(player.x, player.y, currentTheme().dashColor, 16, 1.2);
-    spawnFloatingText(player.x, player.y - 22, "DASH!", currentTheme().dashColor);
+    spawnFloatingText(player.x, player.y - player.radius - 10, "DASH!", currentTheme().dashColor);
   }
 
   dashBtn.addEventListener("pointerdown", (e) => {
@@ -649,8 +1272,7 @@
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
       const speed = (60 + Math.random() * 165) * speedScale;
       particles.push({
-        x,
-        y,
+        x, y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         radius: 2 + Math.random() * 3,
@@ -662,25 +1284,11 @@
   }
 
   function spawnShockwave(x, y, color, maxRadius = 56) {
-    shockwaves.push({
-      x,
-      y,
-      radius: 8,
-      maxRadius,
-      color,
-      life: 1.0
-    });
+    shockwaves.push({ x, y, radius: 8, maxRadius, color, life: 1.0 });
   }
 
   function spawnFloatingText(x, y, text, color = "#facc15") {
-    floatingTexts.push({
-      x,
-      y,
-      text,
-      color,
-      life: 1.0,
-      vy: -58
-    });
+    floatingTexts.push({ x, y, text, color, life: 1.0, vy: -58 });
   }
 
   function initBgObjects() {
@@ -705,7 +1313,7 @@
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    player.y = height - 68;
+    player.y = height - 74;
     player.x = Math.max(player.radius + 6, Math.min(width - player.radius - 6, player.x));
     if (bgObjects.length === 0) initBgObjects();
   }
@@ -777,11 +1385,26 @@
     maxCombo = 0;
     nearMissCount = 0;
     fissionCount = 0;
+    runTime = 0;
+    goldTotalCount = 0;
+    goldCaughtCount = 0;
+    goldMissedCount = 0;
+    goldGrowthStep = 0;
+    saiyanCharge = 0;
+    saiyanTimer = 0;
+    saiyanTriggerCount = 0;
+    saiyanUnlockCooldown = SAIYAN_INTERVALS[0];
+    saiyanFireTimer = 0;
+    goldRushTimer = 0;
+    goldRushCooldown = 18.0;
     scoreEl.textContent = "0";
     comboEl.textContent = "0";
+    updateGoldRateUI();
+    updateFeverUI();
     obstacles = [];
     coins = [];
     powerups = [];
+    bullets = [];
     particles = [];
     shockwaves = [];
     floatingTexts = [];
@@ -791,13 +1414,15 @@
     coinTimer = 0.5;
     powerupTimer = 3.5;
     difficultyTime = 0;
+    player.radius = BASE_PLAYER_RADIUS;
+    player.speed = BASE_PLAYER_SPEED;
     player.hasShield = isProUnlocked;
     player.slowTimer = 0;
     player.dashTimer = 0;
     player.dashCooldown = 0;
     player.trail = [];
     player.x = width / 2;
-    player.y = height - 68;
+    player.y = height - 74;
   }
 
   function startGame(e) {
@@ -822,6 +1447,9 @@
 
   function gameOver() {
     const t = currentTheme();
+    goldMissedCount += coins.length;
+    updateGoldRateUI();
+
     playTone(220, 0.35, "sawtooth", 0.11, 75);
     triggerShake(12, 0.35);
     triggerHaptic([60, 40, 90]);
@@ -840,20 +1468,26 @@
       badgeEl.textContent = "★ NEW RECORD! ★";
       badgeEl.classList.add("new-record");
     } else {
-      badgeEl.textContent = `핵분열 ${fissionCount}회 · 근접회피 ${nearMissCount}회 · 콤보 ${maxCombo}`;
+      badgeEl.textContent = lang === "en" ? `SPD Lv.${speedLevel} · ${runTime.toFixed(1)}s` : `속도 Lv.${speedLevel} · ${runTime.toFixed(1)}초`;
       badgeEl.classList.remove("new-record");
     }
 
+    const r = getGoldRates();
     titleEl.textContent = "GAME OVER";
     descEl.textContent = isNewRecord
-      ? "축하합니다! 새로운 최고 기록을 달성했습니다!"
-      : "핵분열로 갈라지는 평화·희망 조각들을 놓치지 마세요!";
+      ? (lang === "en" ? "New high score! Great reflexes!" : "축하합니다! 새로운 최고 기록을 달성했습니다!")
+      : (lang === "en" ? "Raise speed level or sweep GOLD RUSH!" : "속도 단계를 높이거나 GOLD RUSH 금을 쓸어 담아보세요!");
 
     tipBox.style.display = "none";
-    finalScoreVal.textContent = `${finalScore}점`;
-    finalBestVal.textContent = `${bestScore}점`;
+    questBox.style.display = "block";
+    updateQuestUI();
+
+    finalScoreVal.textContent = lang === "en" ? `${finalScore}` : `${finalScore}점`;
+    finalBestVal.textContent = lang === "en" ? `${bestScore}` : `${bestScore}점`;
+    statComboFission.textContent = `${maxCombo} / ${fissionCount}`;
+    statNearTime.textContent = `${r.successPct}% / ${r.failPct}%`;
     resultGrid.style.display = "grid";
-    startBtn.textContent = "다시 도전하기";
+    startBtn.textContent = lang === "en" ? "PLAY AGAIN" : "다시 도전하기";
 
     gameOverTimer = setTimeout(() => {
       if (state === "gameover") {
@@ -873,53 +1507,84 @@
   }
 
   function spawnObstacle() {
-    const word = DANGER_WORDS[Math.floor(Math.random() * DANGER_WORDS.length)];
-    const speed = 190 + Math.min(difficultyTime * 11, 255) + Math.random() * 70;
+    if (goldRushTimer > 0) return;
+    const pack = WORD_PACKS[wordPackKey] || WORD_PACKS.peace;
+    const word = pack.danger[Math.floor(Math.random() * pack.danger.length)];
+    const baseSpeed = (190 + Math.min(difficultyTime * 11, 255) + Math.random() * 65) * getSpeedMultiplier();
     const fontSpec = "900 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
     const textW = measureWordWidth(word, fontSpec);
     const h = 26;
     const w = Math.min(Math.max(66, textW + 20), Math.max(80, width - 16));
     const x = Math.random() * Math.max(8, width - w);
-    obstacles.push({ x, y: -h, w, h, speed, word, fontSpec, nearMissed: false });
+
+    let pattern = "normal";
+    const roll = Math.random();
+    if (difficultyTime > 3.5 && roll < 0.26) pattern = "stealth";
+    else if (difficultyTime > 7 && roll < 0.50) pattern = "sway";
+    else if (difficultyTime > 12 && roll < 0.72) pattern = "surge";
+
+    obstacles.push({
+      x,
+      originX: x,
+      y: -h,
+      w,
+      h,
+      speed: baseSpeed,
+      word,
+      fontSpec,
+      pattern,
+      alpha: 1,
+      phase: Math.random() * Math.PI * 2,
+      surged: false,
+      nearMissed: false
+    });
   }
 
-  function spawnCoin() {
-    const word = HOPE_WORDS[Math.floor(Math.random() * HOPE_WORDS.length)];
+  function spawnCoin(forceGold = false) {
+    const pack = WORD_PACKS[wordPackKey] || WORD_PACKS.peace;
+    const word = forceGold ? "GOLD" : pack.hope[Math.floor(Math.random() * pack.hope.length)];
     const fontSpec = "900 10px -apple-system, BlinkMacSystemFont, sans-serif";
     const textW = measureWordWidth(word, fontSpec);
-    const r = Math.min(34, Math.max(22, textW * 0.56 + 10));
+    const r = forceGold ? 18 : Math.min(34, Math.max(22, textW * 0.56 + 10));
     const x = r + 14 + Math.random() * Math.max(24, width - (r + 14) * 2);
-    const speed = 155 + Math.min(difficultyTime * 7.5, 140);
-    const canFission = Math.random() < 0.28;
+    const speed = ((forceGold ? 215 : 155) + Math.min(difficultyTime * 7.5, 140)) * getSpeedMultiplier();
+    const canFission = !forceGold && Math.random() < 0.30;
     const fissionY = height * (0.24 + Math.random() * 0.28);
+
+    goldTotalCount += 1;
 
     coins.push({
       x,
       y: -r,
-      vx: (Math.random() - 0.5) * 26,
+      vx: (Math.random() - 0.5) * (forceGold ? 55 : 26),
       r,
       speed,
       word,
       fontSpec,
-      isAtom: true,
-      isShard: false,
+      isAtom: !forceGold,
+      isShard: forceGold,
+      isGoldRushCoin: forceGold,
       canFission,
       fissionY,
       fissioned: false,
       orbitAngle: Math.random() * Math.PI * 2,
       pulse: Math.random() * Math.PI * 2
     });
+    updateGoldRateUI();
   }
 
   function splitCoinAtom(parentCoin) {
     const t = currentTheme();
     parentCoin.fissioned = true;
     fissionCount += 1;
+    checkQuestProgress();
 
     const shardCount = Math.random() < 0.45 ? 4 : 3;
     const shortLabel = parentCoin.word.split("(")[0];
     const shardFont = "900 9.5px -apple-system, BlinkMacSystemFont, sans-serif";
     const shardR = Math.max(15, Math.min(21, measureWordWidth(shortLabel, shardFont) * 0.58 + 7));
+
+    goldTotalCount += shardCount;
 
     for (let k = 0; k < shardCount; k++) {
       const spreadRatio = shardCount === 1 ? 0 : (k / (shardCount - 1)) * 2 - 1;
@@ -937,6 +1602,7 @@
         fontSpec: shardFont,
         isAtom: false,
         isShard: true,
+        isGoldRushCoin: false,
         canFission: false,
         fissionY: 9999,
         fissioned: true,
@@ -945,6 +1611,7 @@
       });
     }
 
+    updateGoldRateUI();
     playFissionSound();
     triggerHaptic(18);
     spawnShockwave(parentCoin.x, parentCoin.y, t.fissionColor, 54);
@@ -956,7 +1623,7 @@
     const type = Math.random() < 0.5 ? "shield" : "slow";
     const r = 17;
     const x = r + 14 + Math.random() * Math.max(24, width - (r + 14) * 2);
-    const speed = 160;
+    const speed = 160 * getSpeedMultiplier();
     powerups.push({ type, x, y: -r, r, speed });
   }
 
@@ -970,19 +1637,20 @@
 
   function updateEffects(dt) {
     const t = currentTheme();
-    gridOffset = (gridOffset + dt * 55) % 40;
+    const speedBoost = (saiyanTimer > 0 ? 1.75 : 1.0) * (0.85 + speedLevel * 0.08);
+    gridOffset = (gridOffset + dt * 55 * speedBoost) % 40;
 
     for (const b of bgObjects) {
       b.wobble += dt * 2.5;
       if (t.id === "abyss") {
-        b.y -= b.speed * 0.8 * dt;
+        b.y -= b.speed * 0.8 * speedBoost * dt;
         b.x += Math.sin(b.wobble) * 12 * dt;
         if (b.y < -6) {
           b.y = height + 6;
           b.x = Math.random() * width;
         }
       } else {
-        b.y += b.speed * dt;
+        b.y += b.speed * speedBoost * dt;
         if (b.y > height + 6) {
           b.y = -6;
           b.x = Math.random() * width;
@@ -1025,16 +1693,82 @@
     if (state !== "playing") return;
 
     const t = currentTheme();
-    difficultyTime += dt;
+    const spdMult = getSpeedMultiplier();
+    difficultyTime += dt * spdMult;
+    runTime += dt;
 
     if (player.slowTimer > 0) player.slowTimer = Math.max(0, player.slowTimer - dt);
     if (player.dashCooldown > 0) player.dashCooldown = Math.max(0, player.dashCooldown - dt);
 
+    const prevSaiyan = saiyanTimer > 0;
+    if (saiyanTimer > 0) {
+      saiyanTimer = Math.max(0, saiyanTimer - dt);
+      saiyanFireTimer += dt;
+      if (saiyanFireTimer >= SAIYAN_FIRE_INTERVAL) {
+        saiyanFireTimer = 0;
+        fireSaiyanBullet();
+      }
+      updateFeverUI();
+      if (saiyanTimer === 0 && prevSaiyan) {
+        spawnFloatingText(
+          player.x,
+          player.y - BASE_PLAYER_RADIUS - 18,
+          lang === "en" ? "SAIYAN ENDED · NORMAL SIZE" : "초사이어인 종료 · 원래 크기 복귀",
+          "#cbd5e1"
+        );
+      }
+      if (Math.random() < 0.65) {
+        particles.push({
+          x: player.x + (Math.random() - 0.5) * 34,
+          y: player.y + (Math.random() - 0.5) * 30,
+          vx: (Math.random() - 0.5) * 90,
+          vy: -60 - Math.random() * 110,
+          radius: 2 + Math.random() * 2.5,
+          color: Math.random() < 0.5 ? "#fde047" : "#f97316",
+          life: 0.75,
+          decay: 2.2
+        });
+      }
+    } else if (saiyanUnlockCooldown > 0) {
+      const prevLock = saiyanUnlockCooldown;
+      saiyanUnlockCooldown = Math.max(0, saiyanUnlockCooldown - dt);
+      if (prevLock > 0 && saiyanUnlockCooldown === 0) {
+        playTone(659.25, 0.14, "triangle", 0.08, 987.77);
+        spawnFloatingText(
+          width / 2,
+          height * 0.30,
+          lang === "en" ? "SAIYAN SEAL BROKEN!" : "초사이어인 봉인 해제!",
+          "#fde047"
+        );
+        if (saiyanCharge >= 100) {
+          tryActivateSaiyan();
+        }
+      }
+      updateFeverUI();
+    }
+
+    player.radius = getActivePlayerRadius();
+    player.speed = getActiveMoveSpeed();
+
+    if (goldRushTimer > 0) {
+      goldRushTimer = Math.max(0, goldRushTimer - dt);
+    } else {
+      goldRushCooldown -= dt;
+      if (goldRushCooldown <= 0) {
+        startGoldRush();
+      }
+    }
+
     if (player.dashCooldown > 0) dashBtn.classList.add("cooldown");
     else dashBtn.classList.remove("cooldown");
 
-    const worldScale = player.slowTimer > 0 ? 0.55 : 1.0;
-    score += dt * (isProUnlocked ? 13 : 10);
+    const isSaiyan = saiyanTimer > 0;
+    const isGoldRush = goldRushTimer > 0;
+    const worldScale = (player.slowTimer > 0 ? 0.55 : 1.0) * (isSaiyan ? 1.42 : 1.0);
+    const speedBonusMult = 1 + (speedLevel - 1) * 0.08;
+    const mult = (isSaiyan ? 1.8 : 1.0) * (isGoldRush ? 1.5 : 1.0) * speedBonusMult;
+
+    score += dt * (isProUnlocked ? 13 : 10) * mult;
     scoreEl.textContent = Math.floor(score);
 
     const prevX = player.x;
@@ -1045,7 +1779,7 @@
       if (keys.left) player.x -= player.speed * dt;
       if (keys.right) player.x += player.speed * dt;
       if (pointerActive && targetX !== null) {
-        player.x += (targetX - player.x) * Math.min(1, dt * 16);
+        player.x += (targetX - player.x) * Math.min(1, dt * (isSaiyan ? 22 : 16));
       }
     }
 
@@ -1059,14 +1793,45 @@
     player.trail.push({
       x: player.x,
       y: player.y,
-      alpha: player.dashTimer > 0 ? 0.85 : 0.45,
-      isDash: player.dashTimer > 0
+      r: player.radius,
+      alpha: (player.dashTimer > 0 || isSaiyan) ? 0.85 : 0.45,
+      isDash: player.dashTimer > 0 || isSaiyan
     });
-    const maxTrail = player.dashTimer > 0 ? 14 : 8;
+    const maxTrail = (player.dashTimer > 0 || isSaiyan) ? 16 : 8;
     while (player.trail.length > maxTrail) player.trail.shift();
     for (const tr of player.trail) tr.alpha *= 0.86;
 
-    const spawnInterval = Math.max(0.35, 0.82 - difficultyTime * 0.015);
+    for (let bIdx = bullets.length - 1; bIdx >= 0; bIdx--) {
+      const b = bullets[bIdx];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+
+      if (b.y < -20) {
+        bullets.splice(bIdx, 1);
+        continue;
+      }
+
+      let hitOb = false;
+      for (let oIdx = obstacles.length - 1; oIdx >= 0; oIdx--) {
+        const ob = obstacles[oIdx];
+        if (circleRectCollide(b.x, b.y, b.r + 2, ob.x, ob.y, ob.w, ob.h)) {
+          obstacles.splice(oIdx, 1);
+          bullets.splice(bIdx, 1);
+          hitOb = true;
+
+          const shotPts = Math.round(35 * mult);
+          score += shotPts;
+          scoreEl.textContent = Math.floor(score);
+          triggerShake(3.5, 0.08);
+          spawnParticles(ob.x + ob.w / 2, ob.y + ob.h / 2, "#fde047", 14, 1.15);
+          spawnFloatingText(ob.x + ob.w / 2, ob.y, `BLAST +${shotPts}`, "#fde047");
+          break;
+        }
+      }
+      if (hitOb) continue;
+    }
+
+    const spawnInterval = Math.max(0.28, (0.82 - difficultyTime * 0.015) / Math.sqrt(spdMult));
     spawnTimer += dt * worldScale;
     if (spawnTimer >= spawnInterval) {
       spawnTimer = 0;
@@ -1075,22 +1840,49 @@
 
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const ob = obstacles[i];
-      ob.y += ob.speed * worldScale * dt;
+      ob.phase += dt * 4.2 * worldScale;
+
+      let curSpeed = ob.speed;
+      if (ob.pattern === "sway") {
+        const swayOffset = Math.sin(ob.phase) * 34;
+        ob.x = Math.max(4, Math.min(width - ob.w - 4, ob.originX + swayOffset));
+      } else if (ob.pattern === "surge" && !ob.surged && ob.y > height * 0.34) {
+        ob.surged = true;
+        ob.speed *= 1.48;
+        spawnFloatingText(ob.x + ob.w / 2, ob.y - 8, "SURGE!", "#fda4af");
+      }
+
+      if (ob.pattern === "stealth") {
+        const ratio = ob.y / height;
+        if (ratio > 0.24 && ratio < 0.58) {
+          ob.alpha = 0.1;
+        } else if (ratio >= 0.58 && ratio < 0.66) {
+          ob.alpha = 0.85;
+        } else {
+          ob.alpha = 1.0;
+        }
+      } else {
+        ob.alpha = 1.0;
+      }
+
+      ob.y += curSpeed * worldScale * dt;
 
       const isDirectHit = circleRectCollide(
-        player.x, player.y, player.radius * 0.82,
+        player.x, player.y, player.radius * 0.84,
         ob.x, ob.y, ob.w, ob.h
       );
 
       if (isDirectHit) {
-        if (player.dashTimer > 0) {
+        if (player.dashTimer > 0 || isSaiyan) {
           obstacles.splice(i, 1);
-          score += 40;
+          const crushPts = Math.round((isSaiyan ? 60 : 40) * mult);
+          score += crushPts;
           scoreEl.textContent = Math.floor(score);
           playNearMissSound();
+          triggerShake(isSaiyan ? 6 : 4, 0.12);
           triggerHaptic(20);
-          spawnParticles(ob.x + ob.w / 2, ob.y + ob.h / 2, t.dashColor, 18, 1.3);
-          spawnFloatingText(player.x, player.y - 24, `CRUSH ${ob.word}! +40`, t.dashColor);
+          spawnParticles(ob.x + ob.w / 2, ob.y + ob.h / 2, isSaiyan ? "#fde047" : t.dashColor, 20, 1.35);
+          spawnFloatingText(player.x, player.y - player.radius - 10, `BREAK +${crushPts}`, isSaiyan ? "#fde047" : t.dashColor);
           continue;
         }
         if (player.hasShield) {
@@ -1100,7 +1892,7 @@
           triggerShake(8, 0.22);
           triggerHaptic([35, 30, 35]);
           spawnParticles(player.x, player.y, "#60a5fa", 22, 1.25);
-          spawnFloatingText(player.x, player.y - 20, `BLOCKED ${ob.word}!`, "#60a5fa");
+          spawnFloatingText(player.x, player.y - player.radius - 8, `BLOCKED ${ob.word}!`, "#60a5fa");
           continue;
         }
         gameOver();
@@ -1109,35 +1901,51 @@
 
       if (!ob.nearMissed) {
         const isNear = circleRectCollide(
-          player.x, player.y, player.radius + 22,
+          player.x, player.y, player.radius + 20,
           ob.x, ob.y, ob.w, ob.h
         );
         if (isNear) {
           ob.nearMissed = true;
           nearMissCount += 1;
-          const nearBonus = 35 + (isProUnlocked ? 15 : 0);
+          reduceDashCooldown(0.35);
+          addSaiyanCharge(12);
+          checkQuestProgress();
+
+          const nearBonus = Math.round((35 + (isProUnlocked ? 15 : 0)) * mult);
           score += nearBonus;
           scoreEl.textContent = Math.floor(score);
           playNearMissSound();
           triggerHaptic(12);
           spawnParticles(player.x, player.y - 10, t.nearMiss, 10, 0.9);
-          spawnFloatingText(player.x, player.y - 26, `CLOSE! +${nearBonus}`, t.nearMiss);
+          spawnFloatingText(player.x, player.y - player.radius - 12, `CLOSE! +${nearBonus}`, t.nearMiss);
         }
       }
 
       if (ob.y > height + 40) obstacles.splice(i, 1);
     }
 
-    coinTimer += dt * worldScale;
-    if (coinTimer >= 1.25) {
+    const activeCoinInterval = isGoldRush ? 0.34 : 1.25;
+    coinTimer += dt * (isGoldRush ? 1.0 : worldScale);
+    if (coinTimer >= activeCoinInterval) {
       coinTimer = 0;
-      spawnCoin();
+      spawnCoin(isGoldRush);
     }
 
     for (let i = coins.length - 1; i >= 0; i--) {
       const c = coins[i];
-      c.x += (c.vx || 0) * worldScale * dt;
-      c.y += c.speed * worldScale * dt;
+
+      if (isSaiyan) {
+        const toPx = player.x - c.x;
+        const toPy = player.y - c.y;
+        const dist = Math.hypot(toPx, toPy) || 1;
+        const pull = 480 * dt;
+        c.x += (toPx / dist) * pull;
+        c.y += (toPy / dist) * pull;
+      } else {
+        c.x += (c.vx || 0) * worldScale * dt;
+        c.y += c.speed * worldScale * dt;
+      }
+
       c.pulse += dt * 6;
       c.orbitAngle += dt * (c.canFission ? 6.5 : 3.2);
 
@@ -1149,7 +1957,7 @@
         c.vx = -Math.abs(c.vx || 40);
       }
 
-      if (c.isAtom && c.canFission && !c.fissioned && c.y >= c.fissionY) {
+      if (!isSaiyan && c.isAtom && c.canFission && !c.fissioned && c.y >= c.fissionY) {
         const parentCopy = { ...c };
         coins.splice(i, 1);
         splitCoinAtom(parentCopy);
@@ -1158,23 +1966,35 @@
 
       const dx = player.x - c.x;
       const dy = player.y - c.y;
-      const hitDist = player.radius + c.r + (player.dashTimer > 0 ? 8 : 0);
+      const hitDist = player.radius + c.r + (player.dashTimer > 0 ? 8 : 0) + (isSaiyan ? 18 : 0);
       if (dx * dx + dy * dy <= hitDist * hitDist) {
+        goldCaughtCount += 1;
+        updateGoldRateUI();
+
+        advanceGoldGrowth();
+        player.radius = getActivePlayerRadius();
+        player.speed = getActiveMoveSpeed();
+
         combo += 1;
         if (combo > maxCombo) maxCombo = combo;
         comboEl.textContent = combo;
 
-        const shardBonus = c.isShard ? 10 : 0;
-        const bonus = Math.min(combo * 5, 50) + (isProUnlocked ? 15 : 0) + shardBonus;
-        const gained = 20 + bonus;
+        reduceDashCooldown(0.35);
+        addSaiyanCharge(c.isShard ? 14 : 18);
+        checkQuestProgress();
+
+        const goldBonus = c.isGoldRushCoin ? 25 : (c.isShard ? 10 : 0);
+        const bonus = Math.min(combo * 5, 50) + (isProUnlocked ? 15 : 0) + goldBonus;
+        const gained = Math.round((20 + bonus) * mult);
         score += gained;
         scoreEl.textContent = Math.floor(score);
 
         playComboSound(combo);
         triggerHaptic(15);
-        spawnParticles(c.x, c.y, c.isShard ? t.fissionColor : t.coin, 14, 1.0);
+        const pCol = c.isGoldRushCoin ? "#facc15" : (c.isShard ? t.fissionColor : t.coin);
+        spawnParticles(c.x, c.y, pCol, 14, 1.0);
         const label = combo >= 2 ? `${c.word} +${gained} (${combo}x)` : `${c.word} +${gained}`;
-        spawnFloatingText(c.x, c.y - 12, label, c.isShard ? t.fissionColor : t.coin);
+        spawnFloatingText(c.x, c.y - 12, label, pCol);
 
         if (combo % 5 === 0) triggerShake(4, 0.12);
 
@@ -1182,6 +2002,8 @@
         continue;
       }
       if (c.y > height + 45) {
+        goldMissedCount += 1;
+        updateGoldRateUI();
         if (!c.isShard) {
           combo = 0;
           comboEl.textContent = "0";
@@ -1225,13 +2047,18 @@
 
   function drawBackground(t) {
     const grad = ctx.createLinearGradient(0, 0, 0, height);
-    grad.addColorStop(0, t.bgTop);
-    grad.addColorStop(1, t.bgBottom);
+    if (goldRushTimer > 0) {
+      grad.addColorStop(0, "#422006");
+      grad.addColorStop(1, "#170b02");
+    } else {
+      grad.addColorStop(0, t.bgTop);
+      grad.addColorStop(1, t.bgBottom);
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(-20, -20, width + 40, height + 40);
 
-    if (t.id === "sunset") {
-      ctx.strokeStyle = "rgba(244, 114, 182, 0.14)";
+    if (t.id === "sunset" || goldRushTimer > 0) {
+      ctx.strokeStyle = goldRushTimer > 0 ? "rgba(250, 204, 21, 0.16)" : "rgba(244, 114, 182, 0.14)";
       ctx.lineWidth = 1;
       for (let y = gridOffset; y < height; y += 40) {
         ctx.beginPath();
@@ -1248,23 +2075,37 @@
     }
 
     for (const b of bgObjects) {
-      if (t.id === "abyss") {
+      if (t.id === "abyss" && goldRushTimer <= 0) {
         ctx.strokeStyle = `rgba(94, 234, 212, ${b.alpha * 0.7})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.size * 1.6, 0, Math.PI * 2);
         ctx.stroke();
       } else {
-        ctx.fillStyle = `rgba(226, 232, 240, ${b.alpha})`;
+        ctx.fillStyle = goldRushTimer > 0
+          ? `rgba(250, 204, 21, ${b.alpha})`
+          : `rgba(226, 232, 240, ${b.alpha})`;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2);
         ctx.fill();
       }
     }
+
+    if (goldRushTimer > 0) {
+      const blink = goldRushTimer < 1.2 ? (Math.sin(performance.now() * 0.03) > 0 ? 0.9 : 0.25) : 0.85;
+      ctx.save();
+      ctx.globalAlpha = blink;
+      ctx.fillStyle = "#facc15";
+      ctx.font = "900 12px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(`★ GOLD RUSH ${goldRushTimer.toFixed(1)}s ★`, width / 2, 22);
+      ctx.restore();
+    }
   }
 
   function draw() {
     const t = currentTheme();
+    const isSaiyan = saiyanTimer > 0;
     ctx.save();
 
     if (shakeTime > 0) {
@@ -1274,6 +2115,12 @@
     }
 
     drawBackground(t);
+
+    if (isSaiyan) {
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.65)";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, width - 4, height - 4);
+    }
 
     if (player.slowTimer > 0) {
       ctx.fillStyle = "rgba(139, 92, 246, 0.09)";
@@ -1294,9 +2141,30 @@
       ctx.restore();
     }
 
+    for (const b of bullets) {
+      ctx.save();
+      ctx.shadowColor = "#fde047";
+      ctx.shadowBlur = 14;
+      const tailGrad = ctx.createLinearGradient(b.x, b.y + 18, b.x, b.y - 6);
+      tailGrad.addColorStop(0, "rgba(245, 158, 11, 0)");
+      tailGrad.addColorStop(1, "#fef08a");
+      ctx.strokeStyle = tailGrad;
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y + 18);
+      ctx.lineTo(b.x, b.y - 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     for (const c of coins) {
       const glowRadius = c.r + Math.sin(c.pulse) * 1.5;
-      const mainColor = c.isShard ? t.fissionColor : t.coin;
+      const mainColor = c.isGoldRushCoin ? "#facc15" : (c.isShard ? t.fissionColor : t.coin);
 
       ctx.save();
       ctx.shadowColor = mainColor;
@@ -1307,8 +2175,8 @@
         ctx.translate(c.x, c.y);
         ctx.rotate(c.canFission ? c.orbitAngle * 0.45 : 0.4);
         ctx.strokeStyle = c.canFission
-          ? `rgba(103, 232, 249, 0.65)`
-          : `rgba(250, 204, 21, 0.35)`;
+          ? "rgba(103, 232, 249, 0.65)"
+          : "rgba(250, 204, 21, 0.35)";
         ctx.lineWidth = c.canFission ? 1.5 : 1;
         ctx.beginPath();
         ctx.ellipse(0, 0, glowRadius + 5, (glowRadius + 5) * 0.42, 0, 0, Math.PI * 2);
@@ -1327,14 +2195,16 @@
 
       ctx.beginPath();
       ctx.arc(c.x, c.y, glowRadius, 0, Math.PI * 2);
-      ctx.fillStyle = c.isShard ? "rgba(103, 232, 249, 0.24)" : "rgba(250, 204, 21, 0.24)";
+      ctx.fillStyle = c.isGoldRushCoin
+        ? "rgba(250, 204, 21, 0.34)"
+        : (c.isShard ? "rgba(103, 232, 249, 0.24)" : "rgba(250, 204, 21, 0.24)");
       ctx.fill();
       ctx.lineWidth = c.isShard ? 1.8 : 2.2;
       ctx.strokeStyle = mainColor;
       ctx.stroke();
 
       ctx.shadowBlur = 0;
-      ctx.fillStyle = c.isShard ? "#ecfeff" : "#fef9c3";
+      ctx.fillStyle = c.isGoldRushCoin ? "#ffffff" : (c.isShard ? "#ecfeff" : "#fef9c3");
       ctx.font = c.fontSpec;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -1366,8 +2236,9 @@
 
     for (const ob of obstacles) {
       ctx.save();
-      ctx.shadowColor = t.obstacle;
-      ctx.shadowBlur = 9;
+      ctx.globalAlpha = ob.alpha !== undefined ? ob.alpha : 1;
+      ctx.shadowColor = ob.pattern === "surge" ? "#fb7185" : t.obstacle;
+      ctx.shadowBlur = ob.alpha < 0.3 ? 2 : 9;
       ctx.fillStyle = t.obstacle;
       ctx.beginPath();
       if (ctx.roundRect) {
@@ -1376,8 +2247,10 @@
         ctx.rect(ob.x, ob.y, ob.w, ob.h);
       }
       ctx.fill();
-      ctx.strokeStyle = t.obstacleStroke;
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = ob.pattern === "stealth"
+        ? "#67e8f9"
+        : (ob.pattern === "sway" ? "#fde047" : t.obstacleStroke);
+      ctx.lineWidth = ob.pattern === "sway" ? 1.8 : 1.2;
       ctx.stroke();
 
       ctx.shadowBlur = 0;
@@ -1389,27 +2262,35 @@
       ctx.restore();
     }
 
-    const activeColor = isProUnlocked ? t.playerPro : t.player;
+    const activeColor = isSaiyan ? "#fde047" : (isProUnlocked ? t.playerPro : t.player);
     for (let i = 0; i < player.trail.length; i++) {
       const tr = player.trail[i];
       const ratio = (i + 1) / player.trail.length;
+      const trR = (tr.r || player.radius) * ratio * (tr.isDash ? 1.05 : 0.85);
       ctx.beginPath();
-      ctx.arc(tr.x, tr.y, player.radius * ratio * (tr.isDash ? 1.05 : 0.85), 0, Math.PI * 2);
-      ctx.fillStyle = tr.isDash ? t.dashColor : activeColor;
-      ctx.globalAlpha = tr.alpha * (tr.isDash ? 0.55 : 0.32);
+      ctx.arc(tr.x, tr.y, trR, 0, Math.PI * 2);
+      ctx.fillStyle = isSaiyan ? "#f59e0b" : (tr.isDash ? t.dashColor : activeColor);
+      ctx.globalAlpha = tr.alpha * (tr.isDash ? 0.55 : 0.3);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
 
     if (state !== "gameover") {
       ctx.save();
-      ctx.shadowColor = player.dashTimer > 0 ? t.dashColor : activeColor;
-      ctx.shadowBlur = player.dashTimer > 0 ? 22 : 14;
+      if (isSaiyan) {
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.85)";
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.radius + 8 + Math.sin(performance.now() * 0.025) * 3.5, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.shadowColor = (player.dashTimer > 0 || isSaiyan) ? "#fde047" : activeColor;
+      ctx.shadowBlur = (player.dashTimer > 0 || isSaiyan) ? 26 : 14;
       ctx.beginPath();
       ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
       ctx.fillStyle = player.dashTimer > 0 ? "#ffffff" : activeColor;
       ctx.fill();
-      ctx.lineWidth = 3;
+      ctx.lineWidth = isSaiyan ? 3.5 : 3;
       ctx.strokeStyle = "#f8fafc";
       ctx.stroke();
       ctx.restore();
@@ -1437,43 +2318,44 @@
     }
 
     for (const p of particles) {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, p.life);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-    }
-
-    for (const ft of floatingTexts) {
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, ft.life);
-        ctx.font = "800 13px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillStyle = ft.color;
-        ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
-        ctx.shadowBlur = 4;
-        ctx.fillText(ft.text, ft.x, ft.y);
-        ctx.restore();
-      }
-
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
-    function loop(now) {
-      const dt = Math.min(0.05, ((now || performance.now()) - lastTime) / 1000 || 0);
-      lastTime = now || performance.now();
-      try {
-        update(dt);
-        draw();
-      } catch (_) {}
-      requestAnimationFrame(loop);
+    for (const ft of floatingTexts) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, ft.life);
+      ctx.font = "800 13px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = ft.color;
+      ctx.shadowColor = "rgba(0, 0, 0, 0.85)";
+      ctx.shadowBlur = 4;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
     }
 
-    window.addEventListener("resize", resizeCanvas);
-    resizeCanvas();
+    ctx.restore();
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, ((now || performance.now()) - lastTime) / 1000 || 0);
+    lastTime = now || performance.now();
+    try {
+      update(dt);
+      draw();
+    } catch (_) {}
     requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("resize", resizeCanvas);
+  resizeCanvas();
+  applyLocalization();
+  requestAnimationFrame(loop);
 </script>
 </body>
 </html>
